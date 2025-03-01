@@ -37,28 +37,6 @@ def get_stations(): # this function reads the locations.json file and returns th
             if connection_name in stations:
                 connected_station = stations[connection_name]
                 current_station.add_connection(connected_station)
-
-
-
-
-
-        # for s in data["stations"]:
-        # # Loop for saving the lines in a list to later create the metro stations
-        #     if s["metro_lines"] not in lines:
-        #         lines.append(s["metro_lines"])
-
-        # for station in data["stations"]:
-            
-        #     stations.append(
-        #     metro(
-        #         station["name"],
-        #         (station["latitude"], station["longitude"]),
-        #         station["connections"], 
-        #         lines
-        #         )
-        #     )
-
-    print(stations)
     
     
     return stations
