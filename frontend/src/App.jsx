@@ -4,6 +4,7 @@ import HomeScreen from "./components/Homescreen";
 import Favorites from "./components/Favorites";
 import Sidebar from "./components/Sidebar";
 import EmergencyContacts from "./components/EmergencyContacts";
+import Settings from "./components/Settings";
 
 const App = () => {
   return (
@@ -15,7 +16,7 @@ const App = () => {
             <Route path="/" element={<HomeScreen />} />
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/profile" element={<h2>👤 Profile Page</h2>} />
-            <Route path="/settings" element={<h2>⚙️ Settings Page</h2>} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="/emergency-contacts" element={<EmergencyContacts />} />
           </Routes>
         </div>
