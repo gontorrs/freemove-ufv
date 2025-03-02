@@ -36,7 +36,6 @@ const HomeScreen = () => {
     <div style={{ height: "100vh", width: "100%" }}>
       <div style={{ padding: "10px", textAlign: "center" }}>
         <Link to="/favorites" style={{ textDecoration: "none", fontSize: "18px", color: "#007bff" }}>
-          Favourite Stations
         </Link>
       </div>
 
