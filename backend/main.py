@@ -28,15 +28,12 @@ def stations():
 
 @app.get("/station/{station_name}") # Decorator to create an endpoint in the desired route
 def station(station_name: str):
+    '''Testing endpoint to get a station by name'''
     station_name = station_name.capitalize()
-    quevedo = metro("Quevedo", (40.4331, -3.7038), "Line 2")
-    noviciado = metro("Noviciado", (40.4269, -3.7065), "Line 2")
-    san_bernardo = metro("San Bernardo", (40.4291, -3.7085), "Line 4")
+    stations = utils.get_stations()
     
-    stations = [quevedo, noviciado, san_bernardo]
-    for s in stations:
-        if s.name == station_name:
-            return {"station": s}
+    if station_name in stations:
+        return {"station": stations[station_name].to_dict()}
     return {"station": None}
 
 @app.get("/stations2")
