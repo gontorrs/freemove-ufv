@@ -56,7 +56,7 @@ def save_stations_to_json(stations: dict[str, metro], file_path: str="locations.
 
 
 @staticmethod
-def stations_to_json_dict(stations: Dict[str, metro]) -> dict[str, any]:
+def stations_to_json_dict(stations: dict[str, metro]) -> dict[str, any]:
     """Convert station objects to a dictionary ready for JSON serialization."""
     station_dicts = []
     for name, station in stations.items():
