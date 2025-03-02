@@ -55,6 +55,15 @@ def save_stations_to_json(stations: dict[str, metro], file_path: str="locations.
         json.dump({"stations": station_dicts}, file, indent=2)
 
 
+@staticmethod
+def stations_to_json_dict(stations: Dict[str, metro]) -> dict[str, any]:
+    """Convert station objects to a dictionary ready for JSON serialization."""
+    station_dicts = []
+    for name, station in stations.items():
+        station_dicts.append(station.to_dict())
+        
+        return {"stations": station_dicts}
+
 # For FastAPI or other frameworks, use the following approach
 def get_stations_for_api(stations: dict[str, metro]) -> dict[str, any]:
     """Convert stations to a format suitable for API responses."""
