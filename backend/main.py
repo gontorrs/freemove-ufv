@@ -12,8 +12,9 @@ def root():
     return {"Hello": "World"}
 
 
-@app.get("/stations") # Decorator to create an endpoint in the desired route
+@app.get("/stations2")
 def stations():
+    '''Testing endpoint to get a list of stations'''
     stations = []
 
     quevedo = metro("Quevedo", (40.4331, -3.7038), "Line 2")
@@ -26,7 +27,7 @@ def stations():
 
     return {"stations": [quevedo, noviciado, san_bernardo]}
 
-@app.get("/station/{station_name}") # Decorator to create an endpoint in the desired route
+@app.get("/station/{station_name}")
 def station(station_name: str):
     '''Testing endpoint to get a station by name'''
     station_name = station_name.capitalize()
@@ -36,9 +37,16 @@ def station(station_name: str):
         return {"station": stations[station_name].to_dict()}
     return {"station": None}
 
-@app.get("/stations2")
+@app.get("/stations")
 def stations2():
+    stations = {}
+    print("Getting stations")
     stations = utils.get_stations()
+
+    if stations is None:
+        print("Stations is None")
+        return {"stations": []}
+
 
     return {"stations": utils.get_stations_for_api(stations)}
 

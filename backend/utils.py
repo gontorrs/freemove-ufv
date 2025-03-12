@@ -1,23 +1,23 @@
 import json
 from station import MetroStation as metro
-
+import os
 
 
 @staticmethod
 def get_stations(): # this function reads the locations.json file and returns the data
     stations = []
-    lines = []
     data = None
-    file_path = "locations.json"
+    file = "locations.json"
 
     try:
-        with open(file_path) as f:
+        with open(file, "r") as f:
             data = json.load(f)
+            print(f"File {file} loaded successfully")
     except FileNotFoundError:
+        print(f"File not found: {file}")
+        print(os.getcwd())
+        print(os.listdir())
         return
-
-    with open("locations.json","r") as f:
-        data = json.load(f)
 
     # First pass: Create all the station objects without connections
     stations = {}
@@ -29,12 +29,11 @@ def get_stations(): # this function reads the locations.json file and returns th
         # Create a new MetroStation object
         stations[name] = metro(name, coordinates, [], metro_lines)
 
-
     # Second pass: Add the connections between stations
     for station_data in data["stations"]:
         current_station = stations[station_data["name"]]
         for connection_name in station_data["connections"]:
-            if connection_name in stations:
+            if connection_name in stations and connection_name != current_station.name:
                 connected_station = stations[connection_name]
                 current_station.add_connection(connected_station)
     
@@ -61,8 +60,8 @@ def stations_to_json_dict(stations: dict[str, metro]) -> dict[str, any]:
     station_dicts = []
     for name, station in stations.items():
         station_dicts.append(station.to_dict())
-        
-        return {"stations": station_dicts}
+    
+    return {"stations": station_dicts}
 
 # For FastAPI or other frameworks, use the following approach
 def get_stations_for_api(stations: dict[str, metro]) -> dict[str, any]:
