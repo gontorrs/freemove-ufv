@@ -1,0 +1,116 @@
+{
+  "stations": [
+    {
+      "name": "Quevedo",
+      "latitude": 40.4336,
+      "longitude": -3.7046,
+      "connections": ["San Bernardo", "Noviciado"],
+      "metro_lines": ["Line 2"]
+    },
+    {
+      "name": "Noviciado",
+      "latitude": 40.4254,
+      "longitude": -3.7072,
+      "connections": ["San Bernardo"],
+      "metro_lines": ["Line 2"]
+    },
+    {
+      "name": "San Bernardo",
+      "latitude": 40.4283,
+      "longitude": -3.7079,
+      "connections": ["Quevedo"],
+      "metro_lines": ["Line 2", "Line 4"]
+    },
+    {
+      "name": "Plaza de España",
+      "latitude": 40.4231,
+      "longitude": -3.7126,
+      "connections": ["Noviciado", "Opera"],
+      "metro_lines": ["Line 3", "Line 10"]
+    },
+    {
+      "name": "Tribunal",
+      "latitude": 40.4242,
+      "longitude": -3.6955,
+      "connections": ["San Bernardo", "Gran Via"],
+      "metro_lines": ["Line 1", "Line 4"]
+    },
+    {
+      "name": "Gran Via",
+      "latitude": 40.4199,
+      "longitude": -3.6926,
+      "connections": ["Tribunal", "Opera"],
+      "metro_lines": ["Line 1", "Line 5"]
+    },
+    {
+      "name": "Opera",
+      "latitude": 40.4181,
+      "longitude": -3.7086,
+      "connections": ["Plaza de España", "La Latina"],
+      "metro_lines": ["Line 2", "Line 5"]
+    },
+    {
+      "name": "La Latina",
+      "latitude": 40.4121,
+      "longitude": -3.7113,
+      "connections": ["Opera", "Puerta de Toledo"],
+      "metro_lines": ["Line 5"]
+    },
+    {
+      "name": "Puerta de Toledo",
+      "latitude": 40.4088,
+      "longitude": -3.7075,
+      "connections": ["La Latina", "Carabanchel"],
+      "metro_lines": ["Line 5"]
+    },
+    {
+      "name": "Sol",
+      "latitude": 40.4170,
+      "longitude": -3.7033,
+      "connections": ["Sevilla", "Tirso de Molina"],
+      "metro_lines": ["Line 1", "Line 2", "Line 3"]
+    },
+        {
+      "name": "Atocha",
+      "latitude": 40.4076,
+      "longitude": -3.6920,
+      "connections": ["Retiro", "Menendez Pelayo"],
+      "metro_lines": ["Line 1", "Line 4", "Line 5"]
+    },
+    {
+      "name": "Nuevos Ministerios",
+      "latitude": 40.4328,
+      "longitude": -3.6924,
+      "connections": ["Rios Rosas", "Cuatro Caminos"],
+      "metro_lines": ["Line 6", "Line 8", "Line 10"]
+    },
+    {
+      "name": "Principe de Vergara",
+      "latitude": 40.4260,
+      "longitude": -3.6740,
+      "connections": ["Prosperidad", "Núñez de Balboa"],
+      "metro_lines": ["Line 2", "Line 9"]
+    },
+    {
+      "name": "Colombia",
+      "latitude": 40.4390,
+      "longitude": -3.6680,
+      "connections": ["Prosperidad"],
+      "metro_lines": ["Line 9"]
+    },
+    {
+      "name": "Pinar de Chamartín",
+      "latitude": 40.4520,
+      "longitude": -3.6630,
+      "connections": ["Chamartín"],
+      "metro_lines": ["Line 4", "Line 8"]
+    },
+    {
+      "name": "Chamartín",
+      "latitude": 40.4470,
+      "longitude": -3.6880,
+      "connections": ["Pinar de Chamartín", "Nuevos Ministerios"],
+      "metro_lines": ["Line 1", "Line 4", "Line 10"]
+    }
+  ]
+}
