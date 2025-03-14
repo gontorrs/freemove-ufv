@@ -27,7 +27,7 @@ const Sidebar = () => {
           </li>
           <li>
             <Link to="/favorites" style={styles.navItem}>
-              <FaHeart style={styles.icon} /> Favoritos
+              <FaHeart style={styles.icon} /> Favorites
             </Link>
           </li>
           <li>

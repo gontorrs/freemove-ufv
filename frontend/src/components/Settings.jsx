@@ -39,7 +39,7 @@ const Settings = () => {
       <ToggleSwitch label="Bus" checked={transportModes.bus} onChange={() => handleToggle("bus")} />
       <ToggleSwitch label="Metro" checked={transportModes.metro} onChange={() => handleToggle("metro")} />
 
-      <Link to="/" style={styles.backLink}>🔙 Volver al Inicio</Link>
+      <Link to="/" style={styles.backLink}>🔙 Go Back Home</Link>
     </div>
   );
 };
