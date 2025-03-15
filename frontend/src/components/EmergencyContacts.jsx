@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import EmergencyContactCard from "./EmergencyContactCard";
 
 const emergencyContacts = [
-  { id: 1, name: "Juan Pérez", relation: "Madre", phone: "+34 999999999" },
-  { id: 2, name: "María García", relation: "Madre", phone: "+34 999999999" },
-  { id: 3, name: "Carlos López", relation: "Madre", phone: "+34 999999999" },
+  { id: 1, name: "Susan Light", relation: "Mom", phone: "+34 999999999" },
+  { id: 2, name: "James Brown", relation: "Dad", phone: "+34 999999999" },
+  { id: 3, name: "Jon Sanders", relation: "Grandad", phone: "+34 999999999" },
 ];
 
 const EmergencyContacts = () => {
@@ -19,7 +19,7 @@ const EmergencyContacts = () => {
         ))}
       </div>
 
-      <Link to="/" style={styles.backLink}>🔙 Volver al Inicio</Link>
+      <Link to="/" style={styles.backLink}>🔙 Go Back Home</Link>
     </div>
   );
 };

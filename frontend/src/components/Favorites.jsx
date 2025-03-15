@@ -18,6 +18,7 @@ const metroStations = [
   { id: 1, name: "Quevedo", coords: [40.4336, -3.7038] },
   { id: 2, name: "Noviciado", coords: [40.4243, -3.7070] },
   { id: 3, name: "San Bernardo", coords: [40.4283, -3.7097] },
+  { id: 4, name: "Prueba", coords: [40.4216, -3.7079] }
 ];
 
 const Favorites = () => {
