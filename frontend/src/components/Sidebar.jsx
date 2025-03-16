@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaHome, FaHeart, FaUser, FaCog, FaExclamationTriangle, FaBars, FaTimes } from "react-icons/fa"; // Iconos
+import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Import font size context
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { fontSize } = useFontSize(); // ✅ Get font size from context
 
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
@@ -11,40 +13,26 @@ const Sidebar = () => {
 
   return (
     <div>
-      {/* Botón para abrir/cerrar el menú en móviles (ahora en la derecha) */}
       <button onClick={toggleSidebar} style={styles.menuButton}>
         {isOpen ? <FaTimes size={25} /> : <FaBars size={25} />}
       </button>
 
-      {/* Menú lateral (Ahora en la derecha) */}
       <div style={{ ...styles.sidebar, right: isOpen ? "0" : "-250px" }}>
-        <h2 style={styles.title}>Menu</h2>
+        <h2 style={{ ...styles.title, fontSize: `${fontSize}px` }}>Menu</h2>
         <ul style={styles.navList}>
-          <li>
-            <Link to="/" style={styles.navItem}>
-              <FaHome style={styles.icon} /> Home
-            </Link>
-          </li>
-          <li>
-            <Link to="/favorites" style={styles.navItem}>
-              <FaHeart style={styles.icon} /> Favorites
-            </Link>
-          </li>
-          <li>
-            <Link to="/profile" style={styles.navItem}>
-              <FaUser style={styles.icon} /> Profile
-            </Link>
-          </li>
-          <li>
-            <Link to="/settings" style={styles.navItem}>
-              <FaCog style={styles.icon} /> Settings
-            </Link>
-          </li>
-          <li>
-            <Link to="/emergency-contacts" style={styles.navItem}>
-              <FaExclamationTriangle style={styles.icon} /> Emergency Contacts
-            </Link>
-          </li>
+          {[
+            { path: "/", label: "🏠 Home" },
+            { path: "/favorites", label: "❤️ Favorites"},
+            { path: "/profile", label: "👤 Profile" },
+            { path: "/settings", label: "⚙️ Settings" },
+            { path: "/emergency-contacts", label: "🚨 Emergency Contacts" },
+          ].map((item, index) => (
+            <li key={index}>
+              <Link to={item.path} style={{ ...styles.navItem, fontSize: `${fontSize}px` }}>
+                {item.icon} {item.label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
@@ -56,7 +44,7 @@ const styles = {
   menuButton: {
     position: "fixed",
     top: "15px",
-    right: "15px", // 🔥 Mueve el botón a la derecha
+    right: "15px",
     background: "transparent",
     border: "none",
     cursor: "pointer",
@@ -66,13 +54,13 @@ const styles = {
   sidebar: {
     position: "fixed",
     top: "0",
-    right: "-250px", // 🔥 Ahora se oculta a la derecha
+    right: "-250px",
     width: "250px",
     height: "100vh",
     background: "#222",
     color: "white",
     paddingTop: "20px",
-    transition: "right 0.3s ease", // 🔥 Ahora usa "right" en lugar de "left"
+    transition: "right 0.3s ease",
     zIndex: 999,
   },
   title: {
@@ -89,7 +77,6 @@ const styles = {
     textDecoration: "none",
     color: "white",
     padding: "15px 20px",
-    fontSize: "18px",
     transition: "background 0.3s",
   },
   icon: {

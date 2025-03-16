@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ToggleSwitch from "./ToggleSwitch";
+import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Import the font size context
 
 const Settings = () => {
+  const { fontSize } = useFontSize(); // ✅ Get font size from context
+
   // Estado para los modos de transporte
   const [transportModes, setTransportModes] = useState({
     bus: true,
@@ -31,7 +34,7 @@ const Settings = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div style={{ ...styles.container, fontSize: `${fontSize}px` }}> {/* ✅ Apply fontSize */}
       <h2 style={styles.title}>⚙️ Settings</h2>
 
       <h3 style={styles.subtitle}>Preferred Mode of Transport</h3>
@@ -56,16 +59,16 @@ const styles = {
     paddingTop: "20px",
   },
   title: {
-    fontSize: "24px",
+    fontSize: "1.5em", // ✅ Use relative size (scales with parent fontSize)
     marginBottom: "20px",
   },
   subtitle: {
-    fontSize: "18px",
+    fontSize: "1.2em", // ✅ Use relative size
     marginBottom: "10px",
   },
   backLink: {
     textDecoration: "none",
-    fontSize: "18px",
+    fontSize: "1.2em", // ✅ Use relative size
     color: "#007bff",
     marginTop: "20px",
   },

@@ -1,56 +1,37 @@
 import React from "react";
+import { useFontSize } from "../context/FontSizeContext.jsx";
 import { Link } from "react-router-dom";
-import EmergencyContactCard from "./EmergencyContactCard";
-
-const emergencyContacts = [
-  { id: 1, name: "Susan Light", relation: "Mom", phone: "+34 999999999" },
-  { id: 2, name: "James Brown", relation: "Dad", phone: "+34 999999999" },
-  { id: 3, name: "Jon Sanders", relation: "Grandad", phone: "+34 999999999" },
-];
 
 const EmergencyContacts = () => {
-  return (
-    <div style={styles.container}>
-      <h2 style={styles.title}>🚨 Emergency Contacts</h2>
+  const { fontSize } = useFontSize(); // ✅ Get font size
 
-      <div style={styles.cardContainer}>
-        {emergencyContacts.map((contact) => (
-          <EmergencyContactCard key={contact.id} contact={contact} />
-        ))}
+  return (
+    <div style={{ fontSize: `${fontSize}px`, padding: "20px", textAlign: "center" }}>
+      <h1>🚨 Emergency Contacts</h1>
+
+      <div style={{ display: "flex", justifyContent: "center", gap: "20px", marginTop: "20px" }}>
+        <div style={{ padding: "20px", background: "#222", borderRadius: "10px", minWidth: "200px" }}>
+          <strong>Susan Light</strong>
+          <p>Mom</p>
+          <p>+34 999999999</p>
+        </div>
+        <div style={{ padding: "20px", background: "#222", borderRadius: "10px", minWidth: "200px" }}>
+          <strong>James Brown</strong>
+          <p>Dad</p>
+          <p>+34 999999999</p>
+        </div>
+        <div style={{ padding: "20px", background: "#222", borderRadius: "10px", minWidth: "200px" }}>
+          <strong>Jon Sanders</strong>
+          <p>Grandad</p>
+          <p>+34 999999999</p>
+        </div>
       </div>
 
-      <Link to="/" style={styles.backLink}>🔙 Go Back Home</Link>
+      <div style={{ marginTop: "20px" }}>
+        <Link to="/" style={{ fontSize: `${fontSize}px`, color: "#007bff", textDecoration: "none" }}>🔙 Go Back Home</Link>
+      </div>
     </div>
   );
-};
-
-// Estilos en línea
-const styles = {
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    height: "100vh",
-    background: "#181818",
-    color: "white",
-    paddingTop: "20px",
-  },
-  title: {
-    fontSize: "24px",
-    marginBottom: "20px",
-  },
-  cardContainer: {
-    display: "flex",
-    justifyContent: "center",
-    flexWrap: "wrap",
-    gap: "15px",
-  },
-  backLink: {
-    textDecoration: "none",
-    fontSize: "18px",
-    color: "#007bff",
-    marginTop: "20px",
-  },
 };
 
 export default EmergencyContacts;
