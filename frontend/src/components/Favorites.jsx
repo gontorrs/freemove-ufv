@@ -4,8 +4,8 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Link } from "react-router-dom";
 import StationPopup from "./StationPopup";
+import Tutorial from "../components/Tutorial"; // Asegúrate de importar el componente Tutorial
 
-// Icono del metro
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
   iconSize: [30, 30],
@@ -13,7 +13,6 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-// Datos de estaciones de metro
 const metroStations = [
   { id: 1, name: "Quevedo", coords: [40.4336, -3.7038] },
   { id: 2, name: "Noviciado", coords: [40.4243, -3.7070] },
@@ -23,6 +22,10 @@ const metroStations = [
 
 const Favorites = () => {
   const [favorites, setFavorites] = useState([]);
+  const [tutorialStep, setTutorialStep] = useState(() => {
+    const tutorialCompleted = localStorage.getItem("tutorialCompleted");
+    return tutorialCompleted ? 0 : 5; // Si está completado, no mostrar el tutorial
+  });
 
   useEffect(() => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
@@ -33,18 +36,40 @@ const Favorites = () => {
     setFavorites(updatedFavorites);
   };
 
+  const handleTutorialClick = () => {
+    setTutorialStep((prevStep) => {
+      if (prevStep === 5) {
+        return 0; 
+      }
+      return prevStep < 6 ? prevStep + 1 : 0;
+    });
+  };
+
+  useEffect(() => {
+      if (tutorialStep > 4) {
+          document.addEventListener("click", handleTutorialClick);
+      }
+      return () => {
+          document.removeEventListener("click", handleTutorialClick);
+      };
+  }, [tutorialStep]);
+
+
   const favoriteStations = metroStations.filter((station) => favorites.includes(station.id));
 
   return (
     <div style={{ height: "100vh", width: "100vw", backgroundColor: "#181818" }}>
       <div style={{ padding: "10px", textAlign: "center" }}>
         <Link to="/" style={{ textDecoration: "none", fontSize: "18px", color: "#007bff" }}>
-          🔙 Volver al Mapa
+          🔙 Go Back Home
         </Link>
       </div>
 
       <MapContainer center={[40.4283, -3.7070]} zoom={14} style={{ height: "90vh", width: "100%" }}>
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
+
+        {/* Mostrar tutorial si el paso es el correspondiente */}
+        {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
 
         {favoriteStations.map((station) => (
           <Marker key={station.id} position={station.coords} icon={metroIcon}>

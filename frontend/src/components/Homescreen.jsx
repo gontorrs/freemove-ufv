@@ -22,7 +22,6 @@ const metroStations = [
 
 const HomeScreen = () => {
   const [favorites, setFavorites] = useState([]);
-  const [tutorialStep, setTutorialStep] = useState(1);
 
   useEffect(() => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
@@ -33,11 +32,21 @@ const HomeScreen = () => {
     setFavorites(updatedFavorites);
   };
 
-  // Nueva función que cambia de paso o cierra el tutorial
+  const [tutorialStep, setTutorialStep] = useState(() => {
+    const tutorialCompleted = localStorage.getItem("tutorialCompleted");
+    return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
+  });
+  
   const handleTutorialClick = () => {
-    setTutorialStep((prevStep) => (prevStep < 2 ? prevStep + 1 : 0));
+    setTutorialStep((prevStep) => {
+      if (prevStep === 5) {
+        localStorage.setItem("tutorialCompleted", "true"); // Guardar estado de completado
+        return 0; // Ocultar tutorial después del último paso
+      }
+      return prevStep + 1;
+    });
   };
-
+  
   useEffect(() => {
     if (tutorialStep > 0) {
       document.addEventListener("click", handleTutorialClick);
@@ -46,6 +55,8 @@ const HomeScreen = () => {
       document.removeEventListener("click", handleTutorialClick);
     };
   }, [tutorialStep]);
+  
+  
 
   return (
     <div style={{ height: "100vh", width: "100%" }}>
@@ -56,7 +67,6 @@ const HomeScreen = () => {
       <MapContainer center={[40.4283, -3.7070]} zoom={14} style={{ height: "85vh", width: "100%" }}>
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
         
-        {/* Mostrar tutorial según el paso actual */}
         {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
 
         {metroStations.map((station) => (
