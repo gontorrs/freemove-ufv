@@ -11,4 +11,4 @@
 docker build -t fastapi .
 
 # Run the FastAPI container
-docker run -d --name fastapi-backend -p 80:80 -v .:/code/app fastapi
+docker run -d --name fastapi-backend -p 8000:8000 -v .:/code/app fastapi
