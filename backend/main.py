@@ -1,55 +1,79 @@
 from fastapi import FastAPI
 import uvicorn
-import json 
-import station
-from station import MetroStation as metro
-import utils
+from utils import DataManager
+from station import MetroStation
+import line
 
 app = FastAPI()
 
-@app.get("/") # Decorator to create an endpoint in the desired route
+# Initialize data on startup
+@app.on_event("startup")
+async def startup():
+    DataManager.initialize_data()
+
+@app.get("/")
 def root():
-    return {"Hello": "World"}
-
-
-@app.get("/stations2")
-def stations():
-    '''Testing endpoint to get a list of stations'''
-    stations = []
-
-    quevedo = metro("Quevedo", (40.4331, -3.7038), "Line 2")
-    noviciado = metro("Noviciado", (40.4269, -3.7065), "Line 2")
-    san_bernardo = metro("San Bernardo", (40.4291, -3.7085), "Line 4")
-    
-    stations.append(quevedo)
-    stations.append(noviciado)
-    stations.append(san_bernardo)
-
-    return {"stations": [quevedo, noviciado, san_bernardo]}
-
-@app.get("/station/{station_name}")
-def station(station_name: str):
-    '''Testing endpoint to get a station by name'''
-    station_name = station_name.capitalize()
-    stations = utils.get_stations()
-    
-    if station_name in stations:
-        return {"station": stations[station_name].to_dict()}
-    return {"station": None}
+    return {"message": "Madrid Metro Navigation System", "status": "operational"}
 
 @app.get("/stations")
-def stations2():
-    stations = {}
-    print("Getting stations")
-    stations = utils.get_stations()
+def get_all_stations():
+    """Get all stations in the system"""
+    stations = DataManager.get_stations()
+    return {
+        "stations": DataManager.get_stations_for_api(stations)
+    }
 
-    if stations is None:
-        print("Stations is None")
-        return {"stations": []}
-
-
-    return {"stations": utils.get_stations_for_api(stations)}
-
-
-
+@app.get("/station/{station_name}")
+def get_station_details(station_name: str):
+    """Get detailed information about a specific station"""
+    station_name = station_name.capitalize()
+    stations = DataManager.get_stations()
     
+    if not stations or station_name not in stations:
+        return {"error": "Station not found"}
+    
+    station = stations[station_name]
+    return {
+        "name": station.name,
+        "coordinates": station.coordinates,
+        "type": "metro" if isinstance(station, MetroStation) else "regular",
+        "accessibility": station.accessibility,
+        "lines": [{
+            "name": line.name,
+            "color": line.color
+        } for line in station.lines]
+    }
+
+@app.get("/lines")
+def get_all_lines():
+    """Get list of all metro lines"""
+    lines = DataManager.get_lines()
+    return {
+        "lines": [{
+            "name": line.name,
+            "color": line.color,
+            "stations": len(line.stations)
+        } for line in lines]
+    }
+
+@app.get("/lines/{line_name}")
+def get_line_details(line_name: str):
+    """Get detailed information about a specific line"""
+    line_name = line_name.title()
+    lines = DataManager.get_lines()
+    
+    for line in lines:
+        if line.name == line_name:
+            return {
+                "name": line.name,
+                "color": line.color,
+                "stations": [{
+                    "name": station.name,
+                    "position": index+1
+                } for index, station in enumerate(line.stations)]
+            }
+    
+    return {"error": "Line not found"}
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)

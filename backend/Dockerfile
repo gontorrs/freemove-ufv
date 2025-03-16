@@ -8,5 +8,5 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 # CMD [ "echo", "'Hello World'", ";", "sleep", "infinity" ]
 
 # Provisional command to prevent the container from exiting
-CMD ["tail", "-f", "/dev/null"] 
-# CMD ["uvicorn", "app.main:app", "--reload"]
+# CMD ["tail", "-f", "/dev/null"] 
+CMD ["uvicorn", "main:app", "--reload"]
