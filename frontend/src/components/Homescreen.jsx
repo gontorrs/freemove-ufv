@@ -3,8 +3,9 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Link } from "react-router-dom";
+import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
+import Tutorial from "../components/Tutorial";
 import StationPopup from "./StationPopup";
-import Tutorial from "../components/Tutorial"; // Ajusta la ruta si es necesario
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -17,11 +18,16 @@ const metroStations = [
   { id: 1, name: "Quevedo", coords: [40.4336, -3.7038] },
   { id: 2, name: "Noviciado", coords: [40.4243, -3.7070] },
   { id: 3, name: "San Bernardo", coords: [40.4283, -3.7097] },
-  { id: 4, name: "Prueba", coords: [40.4216, -3.7079] }
+  { id: 4, name: "Prueba", coords: [40.4216, -3.7079] },
 ];
 
 const HomeScreen = () => {
+  const { fontSize } = useFontSize(); // ✅ Se mantiene el tamaño de fuente dinámico
   const [favorites, setFavorites] = useState([]);
+  const [tutorialStep, setTutorialStep] = useState(() => {
+    const tutorialCompleted = localStorage.getItem("tutorialCompleted");
+    return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
+  });
 
   useEffect(() => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
@@ -32,11 +38,6 @@ const HomeScreen = () => {
     setFavorites(updatedFavorites);
   };
 
-  const [tutorialStep, setTutorialStep] = useState(() => {
-    const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-    return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
-  });
-  
   const handleTutorialClick = () => {
     setTutorialStep((prevStep) => {
       if (prevStep === 5) {
@@ -46,7 +47,7 @@ const HomeScreen = () => {
       return prevStep + 1;
     });
   };
-  
+
   useEffect(() => {
     if (tutorialStep > 0) {
       document.addEventListener("click", handleTutorialClick);
@@ -55,18 +56,21 @@ const HomeScreen = () => {
       document.removeEventListener("click", handleTutorialClick);
     };
   }, [tutorialStep]);
-  
-  
 
   return (
-    <div style={{ height: "100vh", width: "100%" }}>
-      <div style={{ padding: "10px", textAlign: "center" }}>
-        <Link to="/favorites" style={{ textDecoration: "none", fontSize: "18px", color: "#007bff" }}></Link>
+    <div style={{ fontSize: `${fontSize}px`, height: "100vh", width: "100vw", backgroundColor: "#181818" }}>
+      <h1>🏙️ City Navigation</h1>
+
+      <div style={{ marginTop: "20px", textAlign: "center" }}>
+        <Link to="/favorites" style={{ fontSize: `${fontSize}px`, textDecoration: "none", color: "#007bff" }}>
+          View Favorites
+        </Link>
       </div>
 
       <MapContainer center={[40.4283, -3.7070]} zoom={14} style={{ height: "85vh", width: "100%" }}>
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
-        
+
+        {/* Mostrar tutorial si está activo */}
         {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
 
         {metroStations.map((station) => (

@@ -4,7 +4,8 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Link } from "react-router-dom";
 import StationPopup from "./StationPopup";
-import Tutorial from "../components/Tutorial"; // Asegúrate de importar el componente Tutorial
+import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
+import Tutorial from "../components/Tutorial"; // ✅ Se mantiene el tutorial
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -17,10 +18,11 @@ const metroStations = [
   { id: 1, name: "Quevedo", coords: [40.4336, -3.7038] },
   { id: 2, name: "Noviciado", coords: [40.4243, -3.7070] },
   { id: 3, name: "San Bernardo", coords: [40.4283, -3.7097] },
-  { id: 4, name: "Prueba", coords: [40.4216, -3.7079] }
+  { id: 4, name: "Prueba", coords: [40.4216, -3.7079] },
 ];
 
 const Favorites = () => {
+  const { fontSize } = useFontSize(); // ✅ Se mantiene el tamaño de fuente dinámico
   const [favorites, setFavorites] = useState([]);
   const [tutorialStep, setTutorialStep] = useState(() => {
     const tutorialCompleted = localStorage.getItem("tutorialCompleted");
@@ -54,13 +56,12 @@ const Favorites = () => {
       };
   }, [tutorialStep]);
 
-
   const favoriteStations = metroStations.filter((station) => favorites.includes(station.id));
 
   return (
-    <div style={{ height: "100vh", width: "100vw", backgroundColor: "#181818" }}>
+    <div style={{ fontSize: `${fontSize}px`, height: "100vh", width: "100vw", backgroundColor: "#181818" }}> 
       <div style={{ padding: "10px", textAlign: "center" }}>
-        <Link to="/" style={{ textDecoration: "none", fontSize: "18px", color: "#007bff" }}>
+        <Link to="/" style={{ fontSize: `${fontSize}px`, textDecoration: "none", color: "#007bff" }}>
           🔙 Go Back Home
         </Link>
       </div>
@@ -68,7 +69,7 @@ const Favorites = () => {
       <MapContainer center={[40.4283, -3.7070]} zoom={14} style={{ height: "90vh", width: "100%" }}>
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
 
-        {/* Mostrar tutorial si el paso es el correspondiente */}
+        {/* Mostrar tutorial solo si está activo */}
         {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
 
         {favoriteStations.map((station) => (

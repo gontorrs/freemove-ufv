@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ToggleSwitch from "./ToggleSwitch";
-import Tutorial from "../components/Tutorial"; // Asegurar que está importado
+import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
+import Tutorial from "../components/Tutorial"; // ✅ Se mantiene el tutorial
 
 const Settings = () => {
+  const { fontSize } = useFontSize(); // ✅ Se mantiene el tamaño de fuente dinámico
   const [transportModes, setTransportModes] = useState({
     bus: true,
     metro: true,
@@ -21,7 +23,7 @@ const Settings = () => {
       }
       return prevStep + 1;
     });
-  }
+  };
 
   useEffect(() => {
     if (tutorialStep > 0) {
@@ -33,7 +35,7 @@ const Settings = () => {
   }, [tutorialStep]);
 
   return (
-    <div style={styles.container}>
+    <div style={{ ...styles.container, fontSize: `${fontSize}px` }}>
       <h2 style={styles.title}>⚙️ Settings</h2>
 
       <h3 style={styles.subtitle}>Preferred Mode of Transport</h3>
@@ -69,16 +71,16 @@ const styles = {
     paddingTop: "20px",
   },
   title: {
-    fontSize: "24px",
+    fontSize: "1.5em", // ✅ Tamaño relativo (se adapta con fontSize dinámico)
     marginBottom: "20px",
   },
   subtitle: {
-    fontSize: "18px",
+    fontSize: "1.2em", // ✅ Tamaño relativo
     marginBottom: "10px",
   },
   backLink: {
     textDecoration: "none",
-    fontSize: "18px",
+    fontSize: "1.2em", // ✅ Tamaño relativo
     color: "#007bff",
     marginTop: "20px",
   },
