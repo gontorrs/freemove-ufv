@@ -1,7 +1,7 @@
 # FreeMove
 
 ## Project Overview
-FreeMove is a mobile application designed to improve the navigation experience for people with reduced mobility. The app provides real-time updates, accessible routing, user-contributed information, and an inclusive design to ensure a smooth and efficient travel experience in urban environments.
+FreeMove is a mobile application designed to improve the navigation experience for people with physical, visual and hearing disabilities. The app provides real-time updates, accessible routing, user-contributed information, and an inclusive design to ensure a smooth and efficient travel experience in urban environments.
 
 ## Team Members
 - **Gonzalo Torras Serrano**
@@ -15,7 +15,7 @@ FreeMove is a mobile application designed to improve the navigation experience f
 - Deliver a high-quality solution through teamwork, collaboration, and strong communication.
 
 ## Problem Statement
-Navigating cities can be challenging for individuals with reduced mobility. Existing navigation apps, such as Google Maps, provide accessibility information but do not optimize routes accordingly. FreeMove aims to bridge this gap by offering:
+Navigating cities can be challenging for individuals with disabilities. Existing navigation apps, such as Google Maps, provide accessibility information but do not optimize routes accordingly. FreeMove aims to bridge this gap by offering:
 - Adaptive routes that prioritize stations with elevators and ramps.
 - Real-time updates for transit accessibility.
 - User-generated feedback for better accessibility insights.
@@ -63,4 +63,4 @@ Clone the repository:
 - Adhere to the Scrum methodology for development and task management.
 
 ## Contact
-For more information, reach out to any team members or use our Discord channel for project discussions.
+For more information, reach out to any team members for project discussions.
