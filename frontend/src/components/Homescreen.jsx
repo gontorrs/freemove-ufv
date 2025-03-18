@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useFontSize } from "../context/FontSizeContext.jsx";
 import Tutorial from "../components/Tutorial";
 import StationPopup from "./StationPopup";
-import API_URL from "../App.jsx"; // ✅ Importa la URL del backend
+import API_URL from "../App.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -24,7 +24,6 @@ const HomeScreen = () => {
     return tutorialCompleted ? 0 : 1;
   });
 
-  // 🚀 Obtener estaciones desde el backend
   useEffect(() => {
     fetch(`${API_URL}/stations`)
       .then(response => response.json())
@@ -36,7 +35,6 @@ const HomeScreen = () => {
       .catch(error => console.error("Error fetching stations:", error));
   }, []);
 
-  // 📌 Cargar favoritos desde LocalStorage
   useEffect(() => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
     setFavorites(storedFavorites);
@@ -78,10 +76,8 @@ const HomeScreen = () => {
       <MapContainer center={[40.4283, -3.7070]} zoom={14} style={{ height: "85vh", width: "100%" }}>
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
 
-        {/* Mostrar tutorial si está activo */}
         {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
 
-        {/* 📌 Renderizar estaciones del backend */}
         {metroStations.length > 0 ? (
           metroStations.map((station, index) => (
             <Marker
@@ -90,8 +86,9 @@ const HomeScreen = () => {
               icon={metroIcon}
             >
               <Popup>
-                <StationPopup station={station} onFavoriteChange={handleFavoriteChange} />
+                <StationPopup station={station} />
               </Popup>
+
             </Marker>
           ))
         ) : (

@@ -1,11 +1,11 @@
 import React from "react";
-import LikeButton from "./LikeButton";
 
-const StationPopup = ({ station, onFavoriteChange }) => {
+const StationPopup = ({ station }) => {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-      <span>{station.name}</span>
-      <LikeButton stationId={station.id} onFavoriteChange={onFavoriteChange} />
+    <div>
+      <h3>{station.name}</h3>
+      <p>📍 Coordenadas: {station.coordinates.join(", ")}</p>
+      <p>🚇 Línea(s): {station.lines.map(line => line.name).join(", ")}</p>
     </div>
   );
 };

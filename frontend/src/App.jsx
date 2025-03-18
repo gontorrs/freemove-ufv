@@ -8,7 +8,7 @@ import Settings from "./components/Settings";
 import Profile from "./components/Profile";
 import { useFontSize } from "./context/FontSizeContext.jsx";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000"; // ✅ URL del backend
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const App = () => {
   const { fontSize } = useFontSize();
@@ -31,7 +31,6 @@ const App = () => {
   );
 };
 
-// Exportamos API_URL para que otros archivos puedan usarlo
 export { API_URL };
 
 const styles = {
