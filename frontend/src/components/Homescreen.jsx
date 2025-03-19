@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
+import Tutorial from "../components/Tutorial";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -12,7 +13,7 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-// Botón para marcar/desmarcar favoritos
+// Botón para marcar/desmarcar favoritos con local storage.
 const LikeButton = ({ stationName, onToggleFavorite }) => {
   const [isLiked, setIsLiked] = useState(false);
 
@@ -36,7 +37,7 @@ const LikeButton = ({ stationName, onToggleFavorite }) => {
     localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
     setIsLiked(!isLiked);
 
-    // Avisar al padre si hiciera falta
+    //Refrescamos por si acaso (al papaito)
     if (onToggleFavorite) {
       onToggleFavorite(updatedFavorites);
     }
@@ -61,20 +62,37 @@ const HomeScreen = () => {
   const { fontSize } = useFontSize();
   const [metroStations, setMetroStations] = useState([]);
 
-  // Al montar, pedimos las estaciones al backend
+  // Llamada al back
   useEffect(() => {
     fetch(`${API_URL}/stations`)
       .then((response) => response.json())
       .then((data) => {
         if (data.stations) {
           setMetroStations(data.stations);
-          // Guardar también en localStorage la lista completa
           localStorage.setItem("allStations", JSON.stringify(data.stations));
         }
       })
       .catch((error) => console.error("Error fetching stations:", error));
   }, []);
+  // useEffect(() => {
+  //   if (tutorialStep > 0) {
+  //     const handleTutorialClick = () => {
+  //       setTutorialStep((prevStep) => {
+  //         if (prevStep === 9) {
+  //           localStorage.setItem("tutorialCompleted", "true");
+  //           return 0;
+  //         }
+  //         return prevStep + 1;
+  //       });
+  //     };
 
+  //     document.addEventListener("click", handleTutorialClick);
+  //     return () => {
+  //       document.removeEventListener("click", handleTutorialClick);
+  //     };
+  //   }
+  // }, [tutorialStep]);
+  // //Peta con el tutorialde justo
   return (
     <div
       style={{
@@ -113,8 +131,6 @@ const HomeScreen = () => {
                   {station.coordinates[1]}
                 </p>
                 <p>🚇 Línea(s): {station.lines.join(", ")}</p>
-
-                {/* Botón de favoritos */}
                 <LikeButton stationName={station.name} />
               </Popup>
             </Marker>

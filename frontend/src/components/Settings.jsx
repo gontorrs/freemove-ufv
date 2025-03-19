@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ToggleSwitch from "./ToggleSwitch";
-import { useFontSize } from "./FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
-import Tutorial from "../components/Tutorial"; // ✅ Se mantiene el tutorial
+import { useFontSize } from "./FontSizeContext.jsx";
+import Tutorial from "../components/Tutorial";
 
 const Settings = () => {
-  const { fontSize } = useFontSize(); // ✅ Se mantiene el tamaño de fuente dinámico
+  const { fontSize } = useFontSize();
   const [transportModes, setTransportModes] = useState({
     bus: true,
     metro: true,
