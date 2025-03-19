@@ -1,31 +1,35 @@
+// src/components/LikeButton.jsx
 import React, { useState, useEffect } from "react";
 
-const LikeButton = ({ stationId, onFavoriteChange }) => {
+const LikeButton = ({ stationName, onToggleFavorite }) => {
   const [isLiked, setIsLiked] = useState(false);
 
-  // Cargar favoritos desde localStorage
+  // Cargamos el estado inicial desde localStorage
   useEffect(() => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
-    setIsLiked(storedFavorites.includes(stationId));
-  }, [stationId]);
+    setIsLiked(storedFavorites.includes(stationName));
+  }, [stationName]);
 
-  // Función para alternar favoritos
   const toggleFavorite = () => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
     let updatedFavorites;
 
     if (isLiked) {
-      updatedFavorites = storedFavorites.filter((id) => id !== stationId);
+      // Si ya está, la quitamos
+      updatedFavorites = storedFavorites.filter((name) => name !== stationName);
     } else {
-      updatedFavorites = [...storedFavorites, stationId];
+      // Si no está, la agregamos
+      updatedFavorites = [...storedFavorites, stationName];
     }
 
+    // Guardar en localStorage
     localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
+    // Cambiamos icono local
     setIsLiked(!isLiked);
     
-    // Llamamos a la función del padre para actualizar favoritos en la lista
-    if (onFavoriteChange) {
-      onFavoriteChange(updatedFavorites);
+    // Avisar al padre, si nos pasó un callback
+    if (onToggleFavorite) {
+      onToggleFavorite(updatedFavorites);
     }
   };
 
@@ -39,7 +43,7 @@ const LikeButton = ({ stationId, onFavoriteChange }) => {
       }}
       onClick={toggleFavorite}
     >
-      {isLiked ? "❤️" : "🤍"} {/* Cambia entre vacío y rojo */}
+      {isLiked ? "❤️" : "🤍"}
     </span>
   );
 };
