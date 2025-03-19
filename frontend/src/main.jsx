@@ -13,10 +13,10 @@ createRoot(document.getElementById('root')).render(
 
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { FontSizeProvider } from "./context/FontSizeContext.jsx";  // ✅ Make sure this import is correct
+import { FontSizeProvider } from "./components/FontSizeContext.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <FontSizeProvider>  {/* ✅ Wrap the whole app */}
+  <FontSizeProvider>
     <App />
   </FontSizeProvider>
 );

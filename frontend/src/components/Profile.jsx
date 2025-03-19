@@ -1,5 +1,5 @@
 import React from "react";
-import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Import font size context
+import { useFontSize } from "./FontSizeContext.jsx"; // ✅ Import font size context
 
 const Profile = () => {
   const { fontSize, increaseFontSize, decreaseFontSize } = useFontSize(); // ✅ Get font size controls

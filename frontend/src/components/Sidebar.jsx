@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaHome, FaHeart, FaUser, FaCog, FaExclamationTriangle, FaBars, FaTimes } from "react-icons/fa"; // Iconos
-import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Import font size context
+import { useFontSize } from "./FontSizeContext.jsx"; // ✅ Import font size context
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);

@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { API_URL } from "../App.jsx";
-import { useFontSize } from "../context/FontSizeContext.jsx";
+import { useFontSize } from "./FontSizeContext.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -40,8 +40,9 @@ const HomeScreen = () => {
               <Popup>
                 <h3>{station.name}</h3>
                 <p>📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}</p>
-                <p>🚇 Línea(s): {station.lines.map(line => line.name).join(", ")}</p>
+                <p>🚇 Línea(s): {station.lines.join(", ")}</p>
               </Popup>
+
             </Marker>
           ))
         ) : (

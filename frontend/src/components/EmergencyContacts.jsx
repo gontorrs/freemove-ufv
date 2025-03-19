@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useFontSize } from "../context/FontSizeContext.jsx";
+import { useFontSize } from "./FontSizeContext.jsx";
 import EmergencyContactCard from "./EmergencyContactCard";
 import Tutorial from "../components/Tutorial";
 

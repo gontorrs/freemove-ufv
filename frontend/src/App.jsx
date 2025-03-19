@@ -6,7 +6,7 @@ import Sidebar from "./components/Sidebar";
 import EmergencyContacts from "./components/EmergencyContacts";
 import Settings from "./components/Settings";
 import Profile from "./components/Profile";
-import { useFontSize } from "./context/FontSizeContext.jsx";
+import { useFontSize } from "./components/FontSizeContext.jsx";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 

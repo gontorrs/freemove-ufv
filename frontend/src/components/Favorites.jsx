@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Link } from "react-router-dom";
 import StationPopup from "./StationPopup";
-import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
+import { useFontSize } from "./FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
 import Tutorial from "../components/Tutorial"; // ✅ Se mantiene el tutorial
 
 const metroIcon = new L.Icon({
@@ -22,11 +22,11 @@ const metroStations = [
 ];
 
 const Favorites = () => {
-  const { fontSize } = useFontSize(); // ✅ Se mantiene el tamaño de fuente dinámico
+  const { fontSize } = useFontSize();
   const [favorites, setFavorites] = useState([]);
   const [tutorialStep, setTutorialStep] = useState(() => {
     const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-    return tutorialCompleted ? 0 : 5; // Si está completado, no mostrar el tutorial
+    return tutorialCompleted ? 0 : 5;
   });
 
   useEffect(() => {

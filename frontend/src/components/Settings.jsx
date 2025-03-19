@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ToggleSwitch from "./ToggleSwitch";
-import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
+import { useFontSize } from "./FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
 import Tutorial from "../components/Tutorial"; // ✅ Se mantiene el tutorial
 
 const Settings = () => {
