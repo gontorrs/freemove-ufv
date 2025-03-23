@@ -102,7 +102,7 @@ const HomeScreen = () => {
         backgroundColor: "#181818",
       }}
     >
-      <h1 style={{ color: "white", textAlign: "center" }}>🏙️ Madrid Metro Map</h1>
+      <h1 style={{ color: "white", textAlign: "center" }}>🏙️ Madrid Metro Map prueba con ssh de la rasberry</h1>
 
       <MapContainer
         center={[40.4283, -3.7070]}

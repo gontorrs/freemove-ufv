@@ -22,7 +22,7 @@ async def startup():
 
 @app.get("/")
 def root():
-    return {"message": "Madrid Metro Navigation System", "status": "operational"}
+    return {"message": "Madrid Metro Navigation System", "status": "operational with ssh and rasberry"}
 
 @app.get("/stations")
 def get_all_stations():
