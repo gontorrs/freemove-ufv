@@ -57,6 +57,12 @@ Clone the repository:
  git clone https://github.com/UFV-INGINF/projects-ii-code-a-freemove.git
 ```
 
+## Containers creation and deployment
+To get started with the backend and frontend containers working, it is only needed to run the following command (as it has all been set up to start automatically inside the .yml file):
+```sh
+docker compose -f 'docker-compose.yml' up --build
+```
+
 ## Contribution Guidelines
 - Follow best coding practices and maintain clear documentation.
 - Submit pull requests for code reviews.
