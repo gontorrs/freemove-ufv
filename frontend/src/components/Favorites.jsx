@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Link } from "react-router-dom";
-import LikeButton from "./LikeButton";        // Reutilizamos el mismo botón
+//import LikeButton from "./LikeButton";        // Reutilizamos el mismo botón
 import { useFontSize } from "./FontSizeContext.jsx";
 
 const metroIcon = new L.Icon({
