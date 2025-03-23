@@ -1,0 +1,230 @@
+[33mcommit 0385ed949d61d1a98427915ccabc9bb7d18a0f17[m[33m ([m[1;36mHEAD -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Gonzalo Torras <gonzalots40@gmail.com>
+Date:   Sun Mar 23 15:42:31 2025 +0100
+
+    vite funcionando con ssh rasberry ahora a poner el tutorial
+
+[33mcommit 2aedb7ce819c5b5e93f8d5723d8c3b1d7b838265[m[33m ([m[1;31morigin/connectBackFrontTorras[m[33m)[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Sun Mar 23 14:39:30 2025 +0100
+
+    arreglos con vite
+
+[33mcommit 114b2391d88fca42f8fced03504076b641d78a75[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Wed Mar 19 13:43:59 2025 +0100
+
+    mismo que antes pero código más limpio
+
+[33mcommit 12b64c1e33a8314295fdc8e3ee50fc7b2f363c9d[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Wed Mar 19 13:11:55 2025 +0100
+
+    favourites hecho pero tiene local storage pero el resto es back
+
+[33mcommit 34a68796b3d129262f57013402e80d02ef440b49[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Wed Mar 19 12:58:13 2025 +0100
+
+    todo funciona menos favourites
+
+[33mcommit 1adeddb45149f3e49dee6b051725101ab04585b5[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Tue Mar 18 20:42:02 2025 +0100
+
+    falta poner los marcadores
+
+[33mcommit 3050efd46230f88f3fc70a5af22f79196b2fc1f4[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Tue Mar 18 20:31:23 2025 +0100
+
+    conectado falta el front
+
+[33mcommit a33a5605286628ba1498bc9f82bb6d681e6f3505[m
+Author: gontorrs <gonzalots40@gmail.com>
+Date:   Mon Mar 17 19:13:13 2025 +0100
+
+    cambios con el nuevo back con el master not ahead nor behind
+
+[33mcommit b3511b25fec258ef8aae1374f4d4e0dbb249ee08[m
+Merge: b00e81e c84ca54
+Author: gontorrs <131755219+gontorrs@users.noreply.github.com>
+Date:   Sun Mar 16 23:12:22 2025 +0100
+
+    Merge pull request #8 from UFV-INGINF/front-font
+    
+    Adjust font size for visually impared users, fixed merging conflict with tutorial and font size.
+
+[33mcommit c84ca544d75e3d0d1045ab2f2ee380fc595ced6d[m
+Merge: c9494d7 b00e81e
+Author: gontorrs <131755219+gontorrs@users.noreply.github.com>
+Date:   Sun Mar 16 23:11:43 2025 +0100
+
+    Merge branch 'master' into front-font
+
+[33mcommit c9494d70156bf7a96c94b1517ce52326484b394f[m
+Author: pauuhozz <9203123@alumnos.ufv.es>
+Date:   Sun Mar 16 23:00:53 2025 +0100
+
+    Adjust font size for visually impared users
+
+[33mcommit b00e81e9fe64187525727d9855c675f0df107f41[m
+Merge: d93f1e4 883c46e
+Author: gontorrs <131755219+gontorrs@users.noreply.github.com>
+Date:   Sun Mar 16 22:28:17 2025 +0100
+
+    Merge pull request #7 from UFV-INGINF/backend/recursion-fix
+    
+    - Dockerfile entrypoint uvicorn server startup command added to image…
+
+[33mcommit 883c46ece5ccbb9384fc0ba76246a544050d1ed9[m[33m ([m[1;31morigin/backend/recursion-fix[m[33m)[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Sun Mar 16 22:22:38 2025 +0100
+
+    - Dockerfile entrypoint uvicorn server startup command added to image file
+
+[33mcommit d93f1e46159dd7df3381d5769d37a5b0e05f1161[m
+Merge: 6827e6c 37fc377
+Author: guillermo <104851945+Guichp@users.noreply.github.com>
+Date:   Sun Mar 16 20:55:45 2025 +0100
+
+    Merge pull request #6 from UFV-INGINF/front-tutorial
+    
+    Tutorial finished
+
+[33mcommit 37fc377ff6d347c4af3628427639ca03289583c9[m[33m ([m[1;31morigin/front-tutorial[m[33m)[m
+Author: Justo-OOP <justolopezsanz@gmail.com>
+Date:   Sun Mar 16 13:00:40 2025 +0100
+
+    Tutorial finished
+
+[33mcommit 6827e6c90a720f5c324c175896930775319e3d45[m
+Merge: 90c20f7 49a1f7e
+Author: guillermo <104851945+Guichp@users.noreply.github.com>
+Date:   Sat Mar 15 14:48:19 2025 +0100
+
+    Merge pull request #5 from UFV-INGINF/front-tutorial
+    
+    Translation and first steps of the tutorial
+
+[33mcommit 49a1f7e07d9cd69c647e18266c0fe54e532d4a26[m
+Author: Justo-OOP <justolopezsanz@gmail.com>
+Date:   Fri Mar 14 13:24:10 2025 +0100
+
+    I've translated parts that were in spanish and developed the first steps of the tutorial
+
+[33mcommit 90c20f7dac1abeae4c08c8d1d6e2a0ecafecf1e0[m
+Merge: 78d51a3 6e070a3
+Author: Justo-OOP <129153732+Justo-OOP@users.noreply.github.com>
+Date:   Wed Mar 12 17:08:54 2025 +0100
+
+    Merge pull request #4 from UFV-INGINF/backend/0.1-testing-guille
+    
+    Backend/0.1 testing guille
+
+[33mcommit 6e070a3a3e219193cf5d6a75da6759f94be743fa[m[33m ([m[1;31morigin/backend/0.1-testing-guille[m[33m)[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Wed Mar 12 17:07:07 2025 +0100
+
+    Fix of functions retrieving data from JSON stations file.
+    gitignore file added.
+
+[33mcommit 48864385c8525d8b09046e0b6d5070f5586a7105[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Wed Mar 12 15:52:25 2025 +0100
+
+    Added bash script to create the backend container
+
+[33mcommit 78d51a30571b19338646813aff3cbc0b26298a79[m
+Merge: 758c704 ed70884
+Author: guillermo <104851945+Guichp@users.noreply.github.com>
+Date:   Sun Mar 2 19:40:31 2025 +0100
+
+    Merge pull request #3 from UFV-INGINF/front-ToggleTransportMode
+    
+    Toggle hecho con bus y metro
+
+[33mcommit ed70884101bf23d79ccbf0b98da124a0e4d42049[m[33m ([m[1;31morigin/front-ToggleTransportMode[m[33m)[m
+Merge: dbfbf26 758c704
+Author: gontorrs <131755219+gontorrs@users.noreply.github.com>
+Date:   Sun Mar 2 19:26:11 2025 +0100
+
+    Merge branch 'master' into front-ToggleTransportMode
+
+[33mcommit dbfbf26eaa17bc350933dce40780c57b21823d8c[m
+Author: Gonzalo Torras <gonzalots40@gmail.com>
+Date:   Sun Mar 2 19:21:08 2025 +0100
+
+    Toggle hecho con bus y metro
+
+[33mcommit 758c704093334f144dee3719bd06c4523abde5ba[m
+Merge: db51f56 6d7e0f6
+Author: guillermo <104851945+Guichp@users.noreply.github.com>
+Date:   Sun Mar 2 18:55:13 2025 +0100
+
+    Merge pull request #2 from UFV-INGINF/front-EmergencyContacts
+    
+    Emergency contacts hecho (estático)
+
+[33mcommit 6d7e0f6d6fd7fd4d16aa2a2332e780d5e8c674a0[m[33m ([m[1;31morigin/front-EmergencyContacts[m[33m)[m
+Author: Gonzalo Torras <gonzalots40@gmail.com>
+Date:   Sun Mar 2 18:45:52 2025 +0100
+
+    Emergency contacts hecho (estático)
+
+[33mcommit db51f5661e349e85fb2ae06a84e29721dd7d55f5[m
+Merge: 31011d4 266a46f
+Author: guillermo <104851945+Guichp@users.noreply.github.com>
+Date:   Sun Mar 2 18:05:17 2025 +0100
+
+    Merge pull request #1 from UFV-INGINF/frontTorras
+    
+    Estaciones en favoritos hecho
+
+[33mcommit 266a46f368a1482d6223658a3946827b460289ad[m[33m ([m[1;31morigin/front-favourites[m[33m)[m
+Author: Gonzalo Torras <gonzalots40@gmail.com>
+Date:   Sun Mar 2 17:59:38 2025 +0100
+
+    Estaciones en favoritos hecho
+
+[33mcommit 77d0a19f66d06938c162c0a23e00672271cf30fc[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Sun Mar 2 13:14:51 2025 +0100
+
+    single stations infromation endpoint full implementation
+
+[33mcommit 4feacee85419d23e11f1f78af8968d844d5186ca[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Sun Mar 2 13:13:38 2025 +0100
+
+    fix
+
+[33mcommit 7c3c0ca520f2b1629f5f34cbb2275875034fcc79[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Sun Mar 2 12:59:17 2025 +0100
+
+    added function to serialize stations to json format
+
+[33mcommit f0784287b22821efd9ffb6bce4c38b35f39a6b8d[m
+Author: guillermo <104851945+Guichp@users.noreply.github.com>
+Date:   Sat Mar 1 15:44:17 2025 +0100
+
+    Update utils.py
+
+[33mcommit 73ebd4b64eba825a9fca96e0c897afd21364211f[m
+Author: Guille <9202202@alumnos.ufv.es>
+Date:   Sat Mar 1 15:41:37 2025 +0100
+
+    FastAPI first iteration of the backend developed. Parent class Station and child classes MetroStation and BusStation created and basic methods implemented. Some endpoints implemented, intended for testing and later route calculation. Also implemented some methods for JSON serialization so recursion is not an issue.
+
+[33mcommit 31011d47ac8946edceb9ae9716cbb72471372204[m
+Author: gontorrs <131755219+gontorrs@users.noreply.github.com>
+Date:   Tue Feb 11 18:42:05 2025 +0100
+
+    Update README.md
+
+[33mcommit 6d05990c95534ade25f579682a3998a7c9d5d919[m
+Author: pauuhozz <paula.delahozmendez@gmail.com>
+Date:   Tue Feb 11 15:24:11 2025 +0100
+
+    README

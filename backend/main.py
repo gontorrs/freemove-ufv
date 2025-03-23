@@ -3,17 +3,26 @@ import uvicorn
 from utils import DataManager
 from station import MetroStation
 import line
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
-# Initialize data on startup
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 @app.on_event("startup")
 async def startup():
     DataManager.initialize_data()
 
 @app.get("/")
 def root():
-    return {"message": "Madrid Metro Navigation System", "status": "operational"}
+    return {"message": "Madrid Metro Navigation System", "status": "operational with ssh and rasberry"}
 
 @app.get("/stations")
 def get_all_stations():

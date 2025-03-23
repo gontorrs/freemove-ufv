@@ -2,10 +2,10 @@ import React, { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Link } from "react-router-dom";
-import { useFontSize } from "../context/FontSizeContext.jsx"; // ✅ Se mantiene el uso del tamaño de fuente
-import Tutorial from "../components/Tutorial";
-import StationPopup from "./StationPopup";
+import { API_URL } from "../App.jsx";
+import { useFontSize } from "./FontSizeContext.jsx";
+import LikeButton from "./LikeButton";
+//import Tutorial from "./Tutorial.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -14,73 +14,95 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-const metroStations = [
-  { id: 1, name: "Quevedo", coords: [40.4336, -3.7038] },
-  { id: 2, name: "Noviciado", coords: [40.4243, -3.7070] },
-  { id: 3, name: "San Bernardo", coords: [40.4283, -3.7097] },
-  { id: 4, name: "Prueba", coords: [40.4216, -3.7079] },
-];
-
 const HomeScreen = () => {
-  const { fontSize } = useFontSize(); // ✅ Se mantiene el tamaño de fuente dinámico
-  const [favorites, setFavorites] = useState([]);
-  const [tutorialStep, setTutorialStep] = useState(() => {
-    const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-    return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
-  });
+  const { fontSize } = useFontSize();
+  const [metroStations, setMetroStations] = useState([]);
 
+  // Llamada al back
   useEffect(() => {
-    const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
-    setFavorites(storedFavorites);
+    fetch(`${API_URL}/stations`)
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.stations) {
+          setMetroStations(data.stations);
+          localStorage.setItem("allStations", JSON.stringify(data.stations));
+        }
+      })
+      .catch((error) => console.error("Error fetching stations:", error));
   }, []);
+  // const [tutorialStep, setTutorialStep] = useState(() => {
+  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
+  //   return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
+  // });
 
-  const handleFavoriteChange = (updatedFavorites) => {
-    setFavorites(updatedFavorites);
-  };
+  // const handleTutorialClick = () => {
+  //   setTutorialStep((prevStep) => {
+  //     if (prevStep === 9) {
+  //       localStorage.setItem("tutorialCompleted", "true"); // Guardar estado de completado
+  //       return 0; // Ocultar tutorial después del último paso
+  //     }
+  //     return prevStep + 1;
+  //   });
+  // };
 
-  const handleTutorialClick = () => {
-    setTutorialStep((prevStep) => {
-      if (prevStep === 5) {
-        localStorage.setItem("tutorialCompleted", "true"); // Guardar estado de completado
-        return 0; // Ocultar tutorial después del último paso
-      }
-      return prevStep + 1;
-    });
-  };
-
-  useEffect(() => {
-    if (tutorialStep > 0) {
-      document.addEventListener("click", handleTutorialClick);
-    }
-    return () => {
-      document.removeEventListener("click", handleTutorialClick);
-    };
-  }, [tutorialStep]);
+  // useEffect(() => {
+  //   if (tutorialStep > 0) {
+  //     document.addEventListener("click", handleTutorialClick);
+  //   }
+  //   return () => {
+  //     document.removeEventListener("click", handleTutorialClick);
+  //   };
+  // }, [tutorialStep]);
 
   return (
-    <div style={{ fontSize: `${fontSize}px`, height: "100vh", width: "100vw", backgroundColor: "#181818" }}>
-      <h1>🏙️ City Navigation</h1>
+    <div
+      style={{
+        fontSize: `${fontSize}px`,
+        height: "100vh",
+        width: "100vw",
+        backgroundColor: "#181818",
+      }}
+    >
+      <h1 style={{ color: "white", textAlign: "center" }}>🏙️ Madrid Metro Map</h1>
 
-      <div style={{ marginTop: "20px", textAlign: "center" }}>
-        <Link to="/favorites" style={{ fontSize: `${fontSize}px`, textDecoration: "none", color: "#007bff" }}>
-          View Favorites
-        </Link>
-      </div>
+      <MapContainer
+        center={[40.4283, -3.7070]}
+        zoom={14}
+        style={{ height: "85vh", width: "100%" }}
+      >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; OpenStreetMap contributors"
+        />
 
-      <MapContainer center={[40.4283, -3.7070]} zoom={14} style={{ height: "85vh", width: "100%" }}>
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
-
-        {/* Mostrar tutorial si está activo */}
-        {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
-
-        {metroStations.map((station) => (
-          <Marker key={station.id} position={station.coords} icon={metroIcon}>
-            <Popup>
-              <StationPopup station={station} onFavoriteChange={handleFavoriteChange} />
-            </Popup>
-          </Marker>
-        ))}
+        {metroStations.length > 0 ? (
+          metroStations.map((station, index) => (
+            <Marker
+              key={index}
+              position={[
+                station.coordinates[0],
+                station.coordinates[1],
+              ]}
+              icon={metroIcon}
+            >
+              <Popup>
+                <h3>{station.name}</h3>
+                <p>
+                  📍 Lat: {station.coordinates[0]}, Lng:{" "}
+                  {station.coordinates[1]}
+                </p>
+                <p>🚇 Línea(s): {station.lines.join(", ")}</p>
+                <LikeButton stationName={station.name} />
+              </Popup>
+            </Marker>
+          ))
+        ) : (
+          <p style={{ color: "white", textAlign: "center" }}>
+            Cargando estaciones...
+          </p>
+        )}
       </MapContainer>
+      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };
