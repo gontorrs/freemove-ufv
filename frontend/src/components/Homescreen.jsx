@@ -5,6 +5,7 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
+//import Tutorial from "./Tutorial.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -29,6 +30,29 @@ const HomeScreen = () => {
       })
       .catch((error) => console.error("Error fetching stations:", error));
   }, []);
+  // const [tutorialStep, setTutorialStep] = useState(() => {
+  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
+  //   return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
+  // });
+
+  // const handleTutorialClick = () => {
+  //   setTutorialStep((prevStep) => {
+  //     if (prevStep === 9) {
+  //       localStorage.setItem("tutorialCompleted", "true"); // Guardar estado de completado
+  //       return 0; // Ocultar tutorial después del último paso
+  //     }
+  //     return prevStep + 1;
+  //   });
+  // };
+
+  // useEffect(() => {
+  //   if (tutorialStep > 0) {
+  //     document.addEventListener("click", handleTutorialClick);
+  //   }
+  //   return () => {
+  //     document.removeEventListener("click", handleTutorialClick);
+  //   };
+  // }, [tutorialStep]);
 
   return (
     <div
@@ -78,6 +102,7 @@ const HomeScreen = () => {
           </p>
         )}
       </MapContainer>
+      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };

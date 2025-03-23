@@ -5,6 +5,7 @@ import L from "leaflet";
 import { Link } from "react-router-dom";
 import LikeButton from "./LikeButton";
 import { useFontSize } from "./FontSizeContext.jsx";
+//import Tutorial from "./Tutorial.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -17,6 +18,10 @@ const Favorites = () => {
   const { fontSize } = useFontSize();
   const [allStations, setAllStations] = useState([]);
   const [favorites, setFavorites] = useState([]);
+  // const [tutorialStep, setTutorialStep] = useState(() => {
+  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
+  //   return tutorialCompleted ? 0 : 5; // Si está completado, no mostrar el tutorial
+  // });
 
   // Al montar, leemos del localStorage
   useEffect(() => {
@@ -40,6 +45,23 @@ const Favorites = () => {
     setFavorites(updatedFavorites);
   };
 
+  // const handleTutorialClick = () => {
+  //   setTutorialStep((prevStep) => {
+  //     if (prevStep === 5) {
+  //       return 0;
+  //     }
+  //     return prevStep < 6 ? prevStep + 1 : 0;
+  //   });
+  // };
+
+  // useEffect(() => {
+  //   if (tutorialStep > 4) {
+  //     document.addEventListener("click", handleTutorialClick);
+  //   }
+  //   return () => {
+  //     document.removeEventListener("click", handleTutorialClick);
+  //   };
+  // }, [tutorialStep]);
   return (
     <div
       style={{
@@ -90,6 +112,7 @@ const Favorites = () => {
           </Marker>
         ))}
       </MapContainer>
+      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };
