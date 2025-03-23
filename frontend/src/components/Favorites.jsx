@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Link } from "react-router-dom";
-//import LikeButton from "./LikeButton";        // Reutilizamos el mismo botón
+import LikeButton from "./LikeButton";
 import { useFontSize } from "./FontSizeContext.jsx";
 
 const metroIcon = new L.Icon({
@@ -15,7 +15,6 @@ const metroIcon = new L.Icon({
 
 const Favorites = () => {
   const { fontSize } = useFontSize();
-
   const [allStations, setAllStations] = useState([]);
   const [favorites, setFavorites] = useState([]);
 
@@ -83,7 +82,6 @@ const Favorites = () => {
               <h3>{station.name}</h3>
               <p>📍 Lat: {station.coordinates.join(", ")}</p>
               <p>🚇 Línea(s): {station.lines.join(", ")}</p>
-              {/* Corazón para desmarcar si así se desea */}
               <LikeButton
                 stationName={station.name}
                 onToggleFavorite={handleToggleFavorite}

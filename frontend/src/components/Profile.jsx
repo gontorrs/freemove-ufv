@@ -3,7 +3,6 @@ import { useFontSize } from "./FontSizeContext.jsx";
 
 const Profile = () => {
   const { fontSize, increaseFontSize, decreaseFontSize } = useFontSize();
-
   return (
     <div style={{ fontSize: `${fontSize}px`, padding: "20px" }}>
       <h1>👤 Profile Page</h1>

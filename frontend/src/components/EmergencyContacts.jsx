@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useFontSize } from "./FontSizeContext.jsx";
 import EmergencyContactCard from "./EmergencyContactCard";
-import Tutorial from "../components/Tutorial";
 
 const emergencyContacts = [
   { id: 1, name: "Susan Light", relation: "Mom", phone: "+34 999999999" },

@@ -29,5 +29,4 @@ export const FontSizeProvider = ({ children }) => {
   );
 };
 
-// Custom hook to use the font size context
 export const useFontSize = () => useContext(FontSizeContext);

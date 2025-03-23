@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ToggleSwitch from "./ToggleSwitch";
 import { useFontSize } from "./FontSizeContext.jsx";
-import Tutorial from "../components/Tutorial";
 
 const Settings = () => {
   const { fontSize } = useFontSize();
@@ -10,29 +9,6 @@ const Settings = () => {
     bus: true,
     metro: true,
   });
-
-  const [tutorialStep, setTutorialStep] = useState(() => {
-    const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-    return tutorialCompleted ? 0 : 6; // Si está completado, no mostrar el tutorial
-  });
-
-  const handleTutorialClick = () => {
-    setTutorialStep((prevStep) => {
-      if (prevStep === 7) {
-        return 0;
-      }
-      return prevStep + 1;
-    });
-  };
-
-  useEffect(() => {
-    if (tutorialStep > 0) {
-      document.addEventListener("click", handleTutorialClick);
-    }
-    return () => {
-      document.removeEventListener("click", handleTutorialClick);
-    };
-  }, [tutorialStep]);
 
   return (
     <div style={{ ...styles.container, fontSize: `${fontSize}px` }}>
@@ -52,9 +28,6 @@ const Settings = () => {
       />
 
       <Link to="/" style={styles.backLink}>🔙 Go Back Home</Link>
-
-      {/* Mostrar tutorial solo en los pasos 6 y 7 */}
-      {tutorialStep > 0 && <Tutorial step={tutorialStep} />}
     </div>
   );
 };
