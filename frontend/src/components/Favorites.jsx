@@ -18,10 +18,6 @@ const Favorites = () => {
   const { fontSize } = useFontSize();
   const [allStations, setAllStations] = useState([]);
   const [favorites, setFavorites] = useState([]);
-  // const [tutorialStep, setTutorialStep] = useState(() => {
-  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-  //   return tutorialCompleted ? 0 : 5; // Si está completado, no mostrar el tutorial
-  // });
 
   // Al montar, leemos del localStorage
   useEffect(() => {
@@ -102,17 +98,31 @@ const Favorites = () => {
           >
             <Popup>
               <h3>{station.name}</h3>
-              <p>📍 Lat: {station.coordinates.join(", ")}</p>
+              <p>📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}</p>
               <p>🚇 Línea(s): {station.lines.join(", ")}</p>
-              <LikeButton
-                stationName={station.name}
-                onToggleFavorite={handleToggleFavorite}
-              />
+              <LikeButton stationName={station.name} />
+              <div>
+                <strong>⏱️ Próximos trenes:</strong>
+                {station.times && station.times.length > 0 ? (
+                  <ul>
+                    {station.times.slice(0, 3).map((time, idx) => (
+                      <li key={idx}>
+                        {time.line} ➡️ {time.destination} –{" "}
+                        {new Date(time.time).toLocaleTimeString("es-ES", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>Sin datos en tiempo real.</p>
+                )}
+              </div>
             </Popup>
           </Marker>
         ))}
       </MapContainer>
-      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };

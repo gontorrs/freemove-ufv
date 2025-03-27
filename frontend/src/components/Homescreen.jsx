@@ -5,7 +5,6 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
-//import Tutorial from "./Tutorial.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -18,7 +17,7 @@ const HomeScreen = () => {
   const { fontSize } = useFontSize();
   const [metroStations, setMetroStations] = useState([]);
 
-  // Llamada al back
+  // Cargar las estaciones con tiempos directamente desde /stations
   useEffect(() => {
     fetch(`${API_URL}/stations`)
       .then((response) => response.json())
@@ -26,33 +25,11 @@ const HomeScreen = () => {
         if (data.stations) {
           setMetroStations(data.stations);
           localStorage.setItem("allStations", JSON.stringify(data.stations));
+          console.log("📍 Estaciones cargadas:", data.stations);
         }
       })
       .catch((error) => console.error("Error fetching stations:", error));
   }, []);
-  // const [tutorialStep, setTutorialStep] = useState(() => {
-  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-  //   return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
-  // });
-
-  // const handleTutorialClick = () => {
-  //   setTutorialStep((prevStep) => {
-  //     if (prevStep === 9) {
-  //       localStorage.setItem("tutorialCompleted", "true"); // Guardar estado de completado
-  //       return 0; // Ocultar tutorial después del último paso
-  //     }
-  //     return prevStep + 1;
-  //   });
-  // };
-
-  // useEffect(() => {
-  //   if (tutorialStep > 0) {
-  //     document.addEventListener("click", handleTutorialClick);
-  //   }
-  //   return () => {
-  //     document.removeEventListener("click", handleTutorialClick);
-  //   };
-  // }, [tutorialStep]);
 
   return (
     <div
@@ -66,7 +43,7 @@ const HomeScreen = () => {
       <h1 style={{ color: "white", textAlign: "center" }}>🏙️ Madrid Metro Map</h1>
 
       <MapContainer
-        center={[40.4283, -3.7070]}
+        center={[40.4283, -3.707]}
         zoom={14}
         style={{ height: "85vh", width: "100%" }}
       >
@@ -79,30 +56,39 @@ const HomeScreen = () => {
           metroStations.map((station, index) => (
             <Marker
               key={index}
-              position={[
-                station.coordinates[0],
-                station.coordinates[1],
-              ]}
+              position={[station.coordinates[0], station.coordinates[1]]}
               icon={metroIcon}
             >
               <Popup>
                 <h3>{station.name}</h3>
-                <p>
-                  📍 Lat: {station.coordinates[0]}, Lng:{" "}
-                  {station.coordinates[1]}
-                </p>
+                <p>📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}</p>
                 <p>🚇 Línea(s): {station.lines.join(", ")}</p>
                 <LikeButton stationName={station.name} />
+                <div>
+                  <strong>⏱️ Próximos trenes:</strong>
+                  {station.times && station.times.length > 0 ? (
+                    <ul>
+                      {station.times.slice(0, 3).map((time, idx) => (
+                        <li key={idx}>
+                          {time.line} ➡️ {time.destination} –{" "}
+                          {new Date(time.time).toLocaleTimeString("es-ES", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>Sin datos en tiempo real.</p>
+                  )}
+                </div>
               </Popup>
             </Marker>
           ))
         ) : (
-          <p style={{ color: "white", textAlign: "center" }}>
-            Cargando estaciones...
-          </p>
+          <p style={{ color: "white", textAlign: "center" }}>Cargando estaciones...</p>
         )}
       </MapContainer>
-      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };
