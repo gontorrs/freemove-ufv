@@ -4,3 +4,4 @@ uvicorn                              # Servidor ASGI para FastAPI
 orjson                               # JSON más rápido
 python-dotenv                        # Manejo de variables de entorno
 httpx                                # Cliente HTTP asíncrono
+git+https://github.com/jvicentem/citram-python-api.git

@@ -1,9 +1,7 @@
 from fastapi import FastAPI
 import uvicorn
-from utils import DataManager
-from station import MetroStation
-import line
 from fastapi.middleware.cors import CORSMiddleware
+from citram_api.api.stops.stops import get_stops_by_zip_code
 
 app = FastAPI()
 
@@ -16,73 +14,37 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-async def startup():
-    DataManager.initialize_data()
-
 @app.get("/")
 def root():
     return {"message": "Madrid Metro Navigation System", "status": "operational with ssh and rasberry"}
 
 @app.get("/stations")
-def get_all_stations():
-    """Get all stations in the system"""
-    stations = DataManager.get_stations()
-    return {
-        "stations": DataManager.get_stations_for_api(stations)
-    }
+def get_stations():
+    data = get_stops_by_zip_code("28003")
+    all_stops = data.get("stops", {}).get("Stop", [])
+    
 
-@app.get("/station/{station_name}")
-def get_station_details(station_name: str):
-    """Get detailed information about a specific station"""
-    station_name = station_name.capitalize()
-    stations = DataManager.get_stations()
-    
-    if not stations or station_name not in stations:
-        return {"error": "Station not found"}
-    
-    station = stations[station_name]
-    return {
-        "name": station.name,
-        "coordinates": station.coordinates,
-        "type": "metro" if isinstance(station, MetroStation) else "regular",
-        "accessibility": station.accessibility,
-        "lines": [{
-            "name": line.name,
-            "color": line.color
-        } for line in station.lines]
+    metro_stops = [
+    {
+        "name": stop["name"],
+        "coordinates": [
+            stop["coordinates"]["latitude"],
+            stop["coordinates"]["longitude"]
+        ],
+        "lines": [
+            line.split("__")[1] for line in (
+                stop["codLines"]["Line"]
+                if isinstance(stop["codLines"]["Line"], list)
+                else [stop["codLines"]["Line"]]
+            )
+        ],
     }
+    for stop in all_stops
+    if stop.get("codMode") == "4"
+]
 
-@app.get("/lines")
-def get_all_lines():
-    """Get list of all metro lines"""
-    lines = DataManager.get_lines()
-    return {
-        "lines": [{
-            "name": line.name,
-            "color": line.color,
-            "stations": len(line.stations)
-        } for line in lines]
-    }
 
-@app.get("/lines/{line_name}")
-def get_line_details(line_name: str):
-    """Get detailed information about a specific line"""
-    line_name = line_name.title()
-    lines = DataManager.get_lines()
-    
-    for line in lines:
-        if line.name == line_name:
-            return {
-                "name": line.name,
-                "color": line.color,
-                "stations": [{
-                    "name": station.name,
-                    "position": index+1
-                } for index, station in enumerate(line.stations)]
-            }
-    
-    return {"error": "Line not found"}
+    return {"stations": metro_stops}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
