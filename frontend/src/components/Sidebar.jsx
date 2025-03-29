@@ -22,7 +22,7 @@ const Sidebar = () => {
         <ul style={styles.navList}>
           {[
             { path: "/", label: "🏠 Home" },
-            { path: "/favorites", label: "❤️ Favorites"},
+            { path: "/favorites", label: "❤️ Favorites" },
             { path: "/profile", label: "👤 Profile" },
             { path: "/settings", label: "⚙️ Settings" },
             { path: "/emergency-contacts", label: "🚨 Emergency Contacts" },
@@ -49,7 +49,7 @@ const styles = {
     border: "none",
     cursor: "pointer",
     zIndex: 1000,
-    color: "white",
+    color: "var(--text-color)",
   },
   sidebar: {
     position: "fixed",
@@ -57,11 +57,11 @@ const styles = {
     right: "-250px",
     width: "250px",
     height: "100vh",
-    background: "#222",
-    color: "white",
     paddingTop: "20px",
     transition: "right 0.3s ease",
     zIndex: 999,
+    backgroundColor: "var(--sidebar-bg)", // Fixed camelCase
+    color: "var(--button-text)",
   },
   title: {
     textAlign: "center",
@@ -75,7 +75,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     textDecoration: "none",
-    color: "white",
+    color: "var(--button-text)",
     padding: "15px 20px",
     transition: "background 0.3s",
   },

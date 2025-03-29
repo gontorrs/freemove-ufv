@@ -34,22 +34,19 @@ const EmergencyContacts = () => {
   //     document.removeEventListener("click", handleTutorialClick);
   //   };
   // }, [tutorialStep]);
-
   return (
-    <div style={styles.container}>
+    <div style={{ padding: "10px" }}>
       <h2 style={styles.title}>🚨 Emergency Contacts</h2>
-
+  
       <div style={styles.cardContainer}>
         {emergencyContacts.map((contact) => (
           <EmergencyContactCard key={contact.id} contact={contact} />
         ))}
       </div>
-
-      <Link to="/" style={styles.backLink}>🔙 Go Back Home</Link>
-
+  
       {/* Mostrar tutorial solo en pasos 8 y 9
       {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
-    </div>
+    </div> /* Corrected closing tag */
   );
 };
 
@@ -61,7 +58,7 @@ const styles = {
     alignItems: "center",
     height: "100vh",
     background: "#181818",
-    color: "white",
+    color: "var(--text-color)",
     paddingTop: "20px",
   },
   title: {
@@ -77,7 +74,7 @@ const styles = {
   backLink: {
     textDecoration: "none",
     fontSize: "18px",
-    color: "#007bff",
+    color: "var(--text-color)",
     marginTop: "20px",
   },
 };

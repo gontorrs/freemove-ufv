@@ -1,55 +1,80 @@
+
 import React from "react";
 
 const ToggleSwitch = ({ label, checked, onChange }) => {
+  const containerStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: "1rem",
+    marginBottom: "1rem",
+    backgroundColor: "var(--bg-color)",
+    color: "var(--text-color)",
+    padding: "1rem",
+    borderRadius: "0.75rem",
+    justifyContent: "flex-start",
+  };
+
+  const labelStyle = {
+    fontSize: "1.2rem",
+    fontWeight: "bold",
+    whiteSpace: "nowrap",
+  };
+
+  const trackWrapper = {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  };
+
+  const trackStyle = {
+    width: "60px",
+    height: "28px",
+    borderRadius: "14px",
+    backgroundColor: checked ? "var(--accent-color)" : "var(--inactive-color)",
+    position: "relative",
+    cursor: "pointer",
+    transition: "background-color 0.3s ease",
+    border: "1px solid var(--inactive-color)",
+    boxShadow: "inset 0 0 4px rgba(0, 0, 0, 0.1)",
+  };
+
+  const thumbStyle = {
+    position: "absolute",
+    top: "3px",
+    left: checked ? "34px" : "4px",
+    width: "22px",
+    height: "22px",
+    borderRadius: "50%",
+    backgroundColor: "#ffffff",
+    boxShadow: "0 0 2px rgba(0,0,0,0.2)",
+    transition: "left 0.3s ease",
+    zIndex: 2,
+  };
+
+  const stateTextStyle = {
+    fontSize: "10px",
+    fontWeight: "bold",
+    color: "var(--toggle-text-color)",
+    minWidth: "24px"
+  };
+
   return (
-    <div style={styles.container}>
-      <span style={styles.label}>{label}</span>
-      <label style={styles.switch}>
-        <input type="checkbox" checked={checked} onChange={onChange} style={styles.hiddenInput} />
-        <span style={{ ...styles.slider, backgroundColor: checked ? "#007bff" : "#bbb" }}></span>
-      </label>
+    <div style={containerStyle}>
+      <span style={labelStyle}>{label}</span>
+      <div style={trackWrapper}>
+        <div style={trackStyle} onClick={onChange}>
+          <div style={thumbStyle}></div>
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={onChange}
+            style={{ display: "none" }}
+          />
+        </div>
+        <span style={stateTextStyle}>{checked ? "ON" : "OFF"}</span>
+      </div>
     </div>
   );
-};
-
-// Estilos mejorados para visibilidad y clickeabilidad
-const styles = {
-  container: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    width: "250px",
-    padding: "10px",
-    background: "#222",
-    color: "white",
-    borderRadius: "10px",
-    margin: "10px",
-  },
-  label: {
-    fontSize: "16px",
-  },
-  switch: {
-    position: "relative",
-    display: "inline-block",
-    width: "40px",
-    height: "20px",
-  },
-  hiddenInput: {
-    opacity: 0,
-    width: "100%",
-    height: "100%",
-    position: "absolute",
-    cursor: "pointer",
-  },
-  slider: {
-    position: "absolute",
-    top: "0",
-    left: "0",
-    right: "0",
-    bottom: "0",
-    borderRadius: "20px",
-    transition: "0.4s",
-  },
 };
 
 export default ToggleSwitch;
