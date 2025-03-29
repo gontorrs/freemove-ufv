@@ -60,10 +60,10 @@ const HomeScreen = () => {
         fontSize: `${fontSize}px`,
         height: "100vh",
         width: "100vw",
-        backgroundColor: "#181818",
+        backgroundColor: "var(--bg-color)",
       }}
     >
-      <h1 style={{ color: "white", textAlign: "center" }}>🏙️ Madrid Metro Map</h1>
+      <h1 style={{ color: "var(--text-color)"}}>🏙️ Madrid Metro Map</h1>
 
       <MapContainer
         center={[40.4283, -3.7070]}
@@ -97,7 +97,7 @@ const HomeScreen = () => {
             </Marker>
           ))
         ) : (
-          <p style={{ color: "white", textAlign: "center" }}>
+          <p style={{ color: "var(--text-color)", textAlign: "center" }}>
             Cargando estaciones...
           </p>
         )}

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import HomeScreen from "./components/Homescreen";
@@ -13,7 +14,9 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const App = () => {
   const { fontSize } = useFontSize();
 
+
   return (
+    <div className="app-wrapper">
     <Router>
       <div style={{ ...styles.appContainer, fontSize: `${fontSize}px` }}>
         <Sidebar />
@@ -28,6 +31,7 @@ const App = () => {
         </div>
       </div>
     </Router>
+      </div>
   );
 };
 

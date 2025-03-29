@@ -68,20 +68,16 @@ const Favorites = () => {
         fontSize: `${fontSize}px`,
         height: "100vh",
         width: "100vw",
-        backgroundColor: "#181818",
+        backgroundColor: "var(--bg-color)",
       }}
     >
-      <div style={{ padding: "10px", textAlign: "center" }}>
-        <Link
-          to="/"
-          style={{
-            fontSize: `${fontSize}px`,
-            textDecoration: "none",
-            color: "#007bff",
-          }}
-        >
-          🔙 Go Back Home
-        </Link>
+      <div style={{ padding: "10px" }}>
+      <h1 style={{ fontSize: `${fontSize + 8}px`, fontWeight: "bold" }}>
+        <span role="img" aria-label="profile">❤️</span> Favourites
+      </h1>
+      <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
+        This are your favourite stations. Click on the heart icon to add or remove them from your favourites.
+      </p>
       </div>
 
       <MapContainer

@@ -33,7 +33,7 @@ const Settings = () => {
   //   };
   // }, [tutorialStep]);
   return (
-    <div style={{ ...styles.container, fontSize: `${fontSize}px` }}>
+    <div style={{ padding: "10px" }}>
       <h2 style={styles.title}>⚙️ Settings</h2>
 
       <h3 style={styles.subtitle}>Preferred Mode of Transport</h3>
@@ -49,11 +49,11 @@ const Settings = () => {
         onChange={() => setTransportModes(prev => ({ ...prev, metro: !prev.metro }))} 
       />
 
-      <Link to="/" style={styles.backLink}>🔙 Go Back Home</Link>
       {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };
+
 
 // Estilos en línea para la página de Settings
 const styles = {
@@ -63,7 +63,7 @@ const styles = {
     alignItems: "center",
     height: "100vh",
     background: "#181818",
-    color: "white",
+    color: "var(--text-color)",
     paddingTop: "20px",
   },
   title: {
@@ -77,7 +77,7 @@ const styles = {
   backLink: {
     textDecoration: "none",
     fontSize: "1.2em", // ✅ Tamaño relativo
-    color: "#007bff",
+    color: "var(--text-color)",
     marginTop: "20px",
   },
 };
