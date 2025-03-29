@@ -1,9 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 import uvicorn
 from utils import DataManager
 from station import MetroStation
 import line
 from fastapi.middleware.cors import CORSMiddleware
+from alerts import get_alerts_for_stations
 
 app = FastAPI()
 
@@ -83,6 +84,17 @@ def get_line_details(line_name: str):
             }
     
     return {"error": "Line not found"}
+
+@app.post("/alerts")
+async def get_alerts(request: Request):
+    """
+    Expects JSON like:
+    { "stations": ["Sol", "Moncloa"] }
+    Returns alerts for each station if any exist
+    """
+    data = await request.json()
+    station_names = data.get("stations", [])
+    return get_alerts_for_stations(station_names)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
