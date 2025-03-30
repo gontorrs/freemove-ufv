@@ -85,13 +85,34 @@ const HomeScreen = () => {
               ]}
               icon={metroIcon}
             >
-              <Popup>
+              <Popup
+                eventHandlers={{
+                  add: async () => {
+                    const response = await fetch(`${API_URL}/alerts`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ stations: [station.name] }),
+                    });
+                    const data = await response.json();
+                    const alerts = data[station.name] || [];
+
+                    const alertsElement = document.getElementById(`alerts-${index}`);
+                    if (alertsElement) {
+                      alertsElement.innerHTML = alerts.length
+                        ? alerts.map((a) => `🔔 ${a}`).join("<br>")
+                        : "✅ Sin alertas activas.";
+                    }
+                  },
+                }}
+              >
                 <h3>{station.name}</h3>
                 <p>
-                  📍 Lat: {station.coordinates[0]}, Lng:{" "}
-                  {station.coordinates[1]}
+                  📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}
                 </p>
                 <p>🚇 Línea(s): {station.lines.join(", ")}</p>
+                <div id={`alerts-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
+                  Cargando alertas...
+                </div>
                 <LikeButton stationName={station.name} />
               </Popup>
             </Marker>

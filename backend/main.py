@@ -93,7 +93,7 @@ async def get_alerts(request: Request):
     Returns alerts for each station if any exist
     """
     data = await request.json()
-    station_names = data.get("stations", [])
+    station_names = [name.capitalize() for name in data.get("stations", [])]
     return get_alerts_for_stations(station_names)
 
 if __name__ == "__main__":
