@@ -1,10 +1,11 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 import uvicorn
 from utils import DataManager
 from station import MetroStation
 import line
 from fastapi.middleware.cors import CORSMiddleware
 from alerts import get_alerts_for_stations
+from navigation import find_route
 
 app = FastAPI()
 
@@ -95,6 +96,36 @@ async def get_alerts(request: Request):
     data = await request.json()
     station_names = [name.capitalize() for name in data.get("stations", [])]
     return get_alerts_for_stations(station_names)
+
+@app.get("/navigation/{start_station}/{end_station}")
+def get_navigation_route(start_station: str, end_station: str):
+    """
+    Find the best route between two stations using Dijkstra's algorithm
+    
+    Parameters:
+    - start_station: Name of the starting station
+    - end_station: Name of the destination station
+    
+    Returns a route with path, number of stops, line changes, and journey segments
+    """
+    # Capitalize station names to match our data format
+    start_station = start_station.capitalize()
+    end_station = end_station.capitalize()
+    
+    # Get stations data
+    stations = DataManager.get_stations()
+    
+    # Check if both stations exist
+    if start_station not in stations:
+        raise HTTPException(status_code=404, detail=f"Station '{start_station}' not found")
+    
+    if end_station not in stations:
+        raise HTTPException(status_code=404, detail=f"Station '{end_station}' not found")
+    
+    # Find the route using Dijkstra's algorithm
+    route = find_route(start_station, end_station, stations)
+    
+    return route
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
