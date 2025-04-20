@@ -40,8 +40,14 @@ def get_station_details(station_name: str):
     station_name = station_name.capitalize()
     stations = DataManager.get_stations()
     
-    if not stations or station_name not in stations:
+    matched_station = next(
+        (s for s in stations.values() if s.name.lower() == station_name.lower()), None
+    )
+
+    if not matched_station:
         return {"error": "Station not found"}
+
+    station = matched_station
     
     station = stations[station_name]
     return {
@@ -109,8 +115,8 @@ def get_navigation_route(start_station: str, end_station: str):
     Returns a route with path, number of stops, line changes, and journey segments
     """
     # Capitalize station names to match our data format
-    start_station = start_station.capitalize()
-    end_station = end_station.capitalize()
+    # start_station = start_station.capitalize()
+    # end_station = end_station.capitalize()
     
     # Get stations data
     stations = DataManager.get_stations()
