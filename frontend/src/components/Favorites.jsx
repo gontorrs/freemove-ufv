@@ -72,18 +72,18 @@ const Favorites = () => {
       }}
     >
       <div style={{ padding: "10px" }}>
-      <h1 style={{ fontSize: `${fontSize + 8}px`, fontWeight: "bold" }}>
-        <span role="img" aria-label="profile">❤️</span> Favourites
-      </h1>
-      <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
-        This are your favourite stations. Click on the heart icon to add or remove them from your favourites.
-      </p>
+        <h1 style={{ fontSize: `${fontSize + 8}px`, fontWeight: "bold" }}>
+          <span role="img" aria-label="profile">❤️</span> Favourites
+        </h1>
+        <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
+          This are your favourite stations. Click on the heart icon to add or remove them from your favourites.
+        </p>
       </div>
 
       <MapContainer
         center={[40.4283, -3.7070]}
         zoom={14}
-        style={{ height: "90vh", width: "100%" }}
+        style={{ height: "90vh", width: "10%" }}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -96,15 +96,56 @@ const Favorites = () => {
             position={[station.coordinates[0], station.coordinates[1]]}
             icon={metroIcon}
           >
-            <Popup>
+            <Popup
+              eventHandlers={{
+                add: async () => {
+                  const response = await fetch(`${API_URL}/alerts`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ stations: [station.name] }),
+                  });
+                  const data = await response.json();
+                  const alerts = data[station.name] || [];
+
+                  const alertsElement = document.getElementById(`alerts-${idx}`);
+                  if (alertsElement) {
+                    alertsElement.innerHTML = alerts.length
+                      ? alerts.map((a) => `🔔 ${a}`).join("<br>")
+                      : "✅ Sin alertas activas.";
+                  }
+                },
+              }}
+            >
               <h3>{station.name}</h3>
               <p>📍 Lat: {station.coordinates.join(", ")}</p>
               <p>🚇 Línea(s): {station.lines.join(", ")}</p>
+              <div id={`alerts-${idx}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
+                Cargando alertas...
+              </div>
               <LikeButton
                 stationName={station.name}
                 onToggleFavorite={handleToggleFavorite}
               />
+              <div>
+                <strong>⏱️ Próximos trenes:</strong>
+                {station.times && station.times.length > 0 ? (
+                  <ul>
+                    {station.times.slice(0, 3).map((time, timeIdx) => (
+                      <li key={timeIdx}>
+                        {time.line} ➡️ {time.destination} –{" "}
+                        {new Date(time.time).toLocaleTimeString("es-ES", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>Sin datos en tiempo real.</p>
+                )}
+              </div>
             </Popup>
+
           </Marker>
         ))}
       </MapContainer>

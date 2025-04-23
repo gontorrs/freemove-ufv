@@ -6,6 +6,9 @@ import line
 from fastapi.middleware.cors import CORSMiddleware
 from alerts import get_alerts_for_stations
 from navigation import find_route
+from citram_api.api.lines.lines import get_line_info
+from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_stops_by_custom_search
+import json
 
 app = FastAPI()
 
@@ -20,6 +23,7 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup():
+    get_stations_and_save()
     DataManager.initialize_data()
 
 @app.get("/")
@@ -40,14 +44,8 @@ def get_station_details(station_name: str):
     station_name = station_name.capitalize()
     stations = DataManager.get_stations()
     
-    matched_station = next(
-        (s for s in stations.values() if s.name.lower() == station_name.lower()), None
-    )
-
-    if not matched_station:
+    if not stations or station_name not in stations:
         return {"error": "Station not found"}
-
-    station = matched_station
     
     station = stations[station_name]
     return {
@@ -58,7 +56,8 @@ def get_station_details(station_name: str):
         "lines": [{
             "name": line.name,
             "color": line.color
-        } for line in station.lines]
+        } for line in station.lines],
+        "times": getattr(station, "times", [])
     }
 
 @app.get("/lines")
@@ -91,6 +90,103 @@ def get_line_details(line_name: str):
             }
     
     return {"error": "Line not found"}
+
+def get_uniqueStops_zipcode(zip_codes):
+    seen_codstops = set()
+    unique_stops = []
+
+    for zip_code in zip_codes:
+        data = get_stops_by_zip_code(zip_code)
+        stops = data.get("stops", {}).get("Stop", [])
+        for stop in stops:
+            cod_stop = stop.get("codStop")
+            if cod_stop not in seen_codstops:
+                unique_stops.append(stop)
+                seen_codstops.add(cod_stop)
+
+    return {
+        "stops": {
+            "Stop": unique_stops
+        }
+    }
+
+
+@app.get("/station_files")
+def get_stations_and_save():
+    zip_codes = ["28003", "28004", "28005"]
+    data = get_uniqueStops_zipcode(zip_codes)
+
+    all_stops = data.get("stops", {}).get("Stop", [])
+
+    stations = {}
+
+    for stop in all_stops:
+        if stop.get("codMode") != "4":
+            continue
+
+        cod_stop = stop["codStop"]
+        stop_type = stop["stopType"]
+        name = stop["name"]
+        coordinates = stop["coordinates"]
+        accessibility = stop.get("access", 0)
+
+        lines = stop["codLines"]["Line"]
+        if not isinstance(lines, list):
+            lines = [lines]
+
+        parsed_lines = []
+        parsed_times = []
+
+        for cod_line in lines:
+            try:
+                line_info = get_line_info(cod_line)
+
+                if not line_info or "lines" not in line_info:
+                    print(f"❌ No se pudo obtener información de línea: {cod_line}")
+                    continue
+
+                color = line_info.get("lines", {}).get("LineInformation", {}).get("color", "unknown")
+                short_name = cod_line.split("__")[1]
+
+                parsed_lines.append({
+                    "name": short_name,
+                    "color": color
+                })
+
+                # Intentar obtener tiempos
+                itineraries = line_info.get("lines", {}).get("LineInformation", {}).get("itinerary", {}).get("Itinerary", [])
+                if not itineraries:
+                    continue
+
+                cod_itinerary = itineraries[0]["codItinerary"]
+                times_data = get_stop_times(cod_stop, stop_type, cod_itinerary)
+                times = times_data.get("stopTimes", {}).get("times", {}).get("Time", [])
+
+                for t in times:
+                    parsed_times.append({
+                        "destination": t["destination"],
+                        "line": t["line"]["shortDescription"],
+                        "time": t["time"]
+                    })
+
+            except Exception as e:
+                print(f"⚠️ Error procesando línea {cod_line} en parada {cod_stop}: {e}")
+                continue
+
+
+        stations[name.capitalize()] = {
+            "codStop": cod_stop,
+            "coordinates": [coordinates["latitude"], coordinates["longitude"]],
+            "accessibility": accessibility,
+            "lines": parsed_lines,
+            "times": parsed_times
+        }
+
+    with open("stations.json", "w", encoding="utf-8") as f:
+        json.dump(stations, f, ensure_ascii=False, indent=4)
+
+    return {"message": f"{len(stations)} stations with times saved successfully."}
+
 
 @app.post("/alerts")
 async def get_alerts(request: Request):

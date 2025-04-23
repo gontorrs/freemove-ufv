@@ -15,122 +15,64 @@ class DataManager:
 
     @staticmethod
     def _load_stations():
-        """Load stations from JSON file"""
-        file = "locations.json"
+        """Load stations from stations.json"""
+        file = "stations.json"
         stations = {}
 
         try:
-            with open(file, "r") as f:
+            with open(file, "r", encoding="utf-8") as f:
                 data = json.load(f)
         except FileNotFoundError:
             print(f"Error: {file} not found")
             return stations
 
-        # Create stations first
-        for station_data in data["stations"]:
-            name = station_data["name"]
-            coordinates = (station_data["latitude"], station_data["longitude"])
-            
-            # Create appropriate station type
-            if station_data.get("type") == "metro":
-                stations[name] = MetroStation(name, coordinates)
-            else:
-                stations[name] = Station(name, coordinates)
-            
-            # Set common properties
-            stations[name].accessibility = station_data.get("accessibility", False)
+        for name, station_data in data.items():
+            coordinates = tuple(station_data["coordinates"])
+            accessibility = station_data.get("accessibility", 0)
+            times = station_data.get("times", [])
 
+            # Creamos la estación como MetroStation por defecto
+            station = MetroStation(name, coordinates)
+            station.accessibility = accessibility
+            station.times = times  # ← Añadimos los tiempos como atributo
+
+            # Cargamos las líneas
+            for line_data in station_data.get("lines", []):
+                line = Line(line_data["name"], line_data.get("color", "#000000"))
+                station.lines.append(line)
+
+            stations[name] = station
 
         return stations
 
     @staticmethod
     def _load_lines(station_registry):
-        """Load metro lines from JSON file"""
-        
-        file = "lines.json"
-        lines = []
+        """Construye líneas a partir de las estaciones"""
+        lines_dict = {}
 
-        try:
-            with open(file, "r") as f:
-                lines_data = json.load(f)
-        except FileNotFoundError:
-            print(f"Error: {file} not found")
-            return lines
+        for station in station_registry.values():
+            for line in station.lines:
+                if line.name not in lines_dict:
+                    lines_dict[line.name] = Line(line.name, line.color)
+                lines_dict[line.name].add_station(station)
 
-        for line_data in lines_data:
-            line = Line(line_data["name"], line_data.get("color", "#000000"))
-            
-            # Add stations in order
-            for station_name in line_data["stations"]:
-                station = station_registry.get(station_name)
-                if station:
-                    line.add_station(station)
-                else:
-                    print(f"Warning: Station {station_name} not found for line {line.name}")
-            
-            lines.append(line)
-        
-        return lines
+        return list(lines_dict.values())
 
     @staticmethod
     def get_stations():
-        print(f"Getting stations: {DataManager._stations}")
         return DataManager._stations or {}
 
     @staticmethod
     def get_lines():
         return DataManager._lines or []
-
-    @staticmethod
-    def save_all_data():
-        """Save current state to files"""
-        DataManager._save_stations()
-        DataManager._save_lines()
-
-    @staticmethod
-    def _save_stations():
-        """Save stations to JSON file"""
-        stations = DataManager.get_stations()
-        data = {"stations": []}
-
-        for name, station in stations.items():
-            station_data = {
-                "name": name,
-                "type": "metro" if isinstance(station, MetroStation) else "regular",
-                "latitude": station.coordinates[0],
-                "longitude": station.coordinates[1],
-                "accessibility": station.accessibility
-            }
-            data["stations"].append(station_data)
-
-        with open("locations.json", "w") as f:
-            json.dump(data, f, indent=2)
-
-    @staticmethod
-    def _save_lines():
-        """Save lines to JSON file"""
-        lines = DataManager.get_lines()
-        data = []
-
-        for line in lines:
-            line_data = {
-                "name": line.name,
-                "color": line.color,
-                "stations": [s.name for s in line.stations]
-            }
-            data.append(line_data)
-
-        with open("lines.json", "w") as f:
-            json.dump(data, f, indent=2)
-
+    
     @staticmethod
     def get_stations_for_api(stations):
-        """Format stations for API response"""
-        # stations = DataManager.get_stations()
-        # hola
+        """Formato para el endpoint /stations"""
         return [{
             "name": s.name,
             "coordinates": s.coordinates,
-            "type": "metro" if isinstance(s, MetroStation) else "bus",
+            "type": "metro",  # todo lo que viene es de metro
             "lines": [l.name for l in s.lines],
+            "times": getattr(s, "times", [])
         } for s in stations.values()]
