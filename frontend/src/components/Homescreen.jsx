@@ -26,6 +26,7 @@ const HomeScreen = () => {
         if (data.stations) {
           setMetroStations(data.stations);
           localStorage.setItem("allStations", JSON.stringify(data.stations));
+          console.log("📍 Estaciones cargadas:", data.stations);
         }
       })
       .catch((error) => console.error("Error fetching stations:", error));
@@ -63,7 +64,7 @@ const HomeScreen = () => {
         backgroundColor: "var(--bg-color)",
       }}
     >
-      <h1 style={{ color: "var(--text-color)"}}>🏙️ Madrid Metro Map</h1>
+      <h1 style={{ color: "var(--text-color)" }}>🏙️ Madrid Metro Map</h1>
 
       <MapContainer
         center={[40.4283, -3.7070]}
@@ -114,6 +115,24 @@ const HomeScreen = () => {
                   Cargando alertas...
                 </div>
                 <LikeButton stationName={station.name} />
+                <div>
+                  <strong>⏱️ Próximos trenes:</strong>
+                  {station.times && station.times.length > 0 ? (
+                    <ul>
+                      {station.times.slice(0, 3).map((time, idx) => (
+                        <li key={idx}>
+                          {time.line} ➡️ {time.destination} –{" "}
+                          {new Date(time.time).toLocaleTimeString("es-ES", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>Sin datos en tiempo real.</p>
+                  )}
+                </div>
               </Popup>
             </Marker>
           ))
