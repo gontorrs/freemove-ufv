@@ -81,9 +81,9 @@ const Favorites = () => {
       </div>
 
       <MapContainer
-        center={[40.4283, -3.7070]}
-        zoom={14}
-        style={{ height: "90vh", width: "10%" }}
+              center={[40.4283, -3.7070]}
+              zoom={14}
+              style={{ height: "85vh", width: "97.5%" }}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
