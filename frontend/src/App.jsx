@@ -14,6 +14,12 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const App = () => {
   const { fontSize } = useFontSize();
 
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('colorTheme') || 'default';
+    document.body.className = '';
+    document.body.classList.add(`color-theme-${savedTheme}`);
+  }, []);
+  
 
   return (
     <div className="app-wrapper">
