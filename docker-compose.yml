@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   backend:
     build: ./backend
@@ -12,7 +10,7 @@ services:
       - mynetwork
     env_file:
       - backend/.env
-
+    
   frontend:
     build: ./frontend
     container_name: frontend_service
@@ -28,7 +26,25 @@ services:
     env_file:
       - frontend/.env
 
+  db:
+    build: ./db
+    container_name: postgres_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - mynetwork
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=user_preferences_db
+    restart: unless-stopped
+
 networks:
   mynetwork:
     driver: bridge
+
+volumes:
+  postgres_data:
 
