@@ -1,6 +1,3 @@
--- Create the database (must be the first command in the file)
-CREATE DATABASE user_preferences_db;
-
 -- Connect to the new database
 \c user_preferences_db
 
