@@ -1,10 +1,50 @@
-alerts_data = {
-    "Sol": ["🚧 Elevator not working", "⚠️ Delay on Line 1"],
-    "Quevedo": ["⚠️ Maintenance work ongoing", "🚧 Limited access to platform"],
-    "Noviciado": ["⚠️ Escalator under repair"],
-    "Tribunal": ["🚧 Elevator not working"],
-    "Opera": ["🚧 Lines X and Y with delay"],
-}
+from pydantic import BaseModel
+from collections import defaultdict
+
+# Diccionario para contar votos por alerta por estación
+alert_votes = defaultdict(lambda: defaultdict(int))
+confirmed_alerts = defaultdict(list)
+
+PRESET_ALERTS = [
+    "Ascensor averiado",
+    "Retraso en la línea",
+    "Escalera mecánica en reparación",
+    "Acceso limitado al andén"
+]
+
+class AlertInput(BaseModel):
+    station: str
+    alert: str  # texto de alerta o etiqueta predeterminada
 
 def get_alerts_for_stations(station_names):
-    return {name: alerts_data.get(name.capitalize(), []) for name in station_names}
+    return {name: confirmed_alerts.get(name.capitalize(), []) for name in station_names}
+
+def add_alert(alert_input: AlertInput):
+    station = alert_input.station.capitalize()
+    alert_text = alert_input.alert.strip()
+
+    # Si es texto personalizado, lo añadimos directamente
+    if alert_text not in PRESET_ALERTS:
+        if alert_text not in confirmed_alerts[station]:
+            confirmed_alerts[station].append(alert_text)
+        return {
+            "success": True,
+            "votes": "custom",
+            "confirmed": True
+        }
+
+    # Si es alerta predefinida, se requieren 3 votos
+    alert_votes[station][alert_text] += 1
+
+    if alert_votes[station][alert_text] >= 3 and alert_text not in confirmed_alerts[station]:
+        confirmed_alerts[station].append(alert_text)
+
+    return {
+        "success": True,
+        "votes": alert_votes[station][alert_text],
+        "confirmed": alert_text in confirmed_alerts[station]
+    }
+
+
+def get_preset_alerts():
+    return PRESET_ALERTS

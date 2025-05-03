@@ -8,6 +8,8 @@ from alerts import get_alerts_for_stations
 from navigation import find_route
 from citram_api.api.lines.lines import get_line_info
 from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_stops_by_custom_search
+from alerts import add_alert, AlertInput
+from alerts import get_preset_alerts
 import json
 
 app = FastAPI()
@@ -23,7 +25,7 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup():
-    get_stations_and_save()
+    #get_stations_and_save()
     DataManager.initialize_data()
 
 @app.get("/")
@@ -188,16 +190,24 @@ def get_stations_and_save():
     return {"message": f"{len(stations)} stations with times saved successfully."}
 
 
+@app.get("/alerts/presets")
+def get_presets():
+    return get_preset_alerts()
+
+
+
 @app.post("/alerts")
-async def get_alerts(request: Request):
-    """
-    Expects JSON like:
-    { "stations": ["Sol", "Moncloa"] }
-    Returns alerts for each station if any exist
-    """
-    data = await request.json()
-    station_names = [name.capitalize() for name in data.get("stations", [])]
+async def get_alerts_for_given_stations(request: Request):
+    body = await request.json()
+    station_names = body.get("stations", [])
     return get_alerts_for_stations(station_names)
+
+
+
+@app.post("/alerts/report")
+def report_alert(alert: AlertInput):
+    return add_alert(alert)
+
 
 @app.get("/navigation/{start_station}/{end_station}")
 def get_navigation_route(start_station: str, end_station: str):

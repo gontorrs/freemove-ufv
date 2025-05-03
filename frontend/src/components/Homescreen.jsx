@@ -17,6 +17,12 @@ const metroIcon = new L.Icon({
 const HomeScreen = () => {
   const { fontSize } = useFontSize();
   const [metroStations, setMetroStations] = useState([]);
+  const [nuevasAlertas, setNuevasAlertas] = useState({});
+  const [mostrarPopupAlerta, setMostrarPopupAlerta] = useState({});
+  const [alertasPredefinidas, setAlertasPredefinidas] = useState([]);  
+  const [textoLibreAlerta, setTextoLibreAlerta] = useState({});
+
+
 
   // Llamada al back
   useEffect(() => {
@@ -31,6 +37,14 @@ const HomeScreen = () => {
       })
       .catch((error) => console.error("Error fetching stations:", error));
   }, []);
+
+  useEffect(() => {
+    fetch(`${API_URL}/alerts/presets`)
+      .then((res) => res.json())
+      .then((data) => setAlertasPredefinidas(data));
+  }, []);
+  
+  
   // const [tutorialStep, setTutorialStep] = useState(() => {
   //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
   //   return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
@@ -54,6 +68,36 @@ const HomeScreen = () => {
   //     document.removeEventListener("click", handleTutorialClick);
   //   };
   // }, [tutorialStep]);
+  const enviarAlertaDirecta = async (nombreEstacion, alertaTexto) => {
+    const res = await fetch(`${API_URL}/alerts/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ station: nombreEstacion, alert: alertaTexto }),
+    });
+  
+    const data = await res.json();
+    alert(data.confirmed ? "✅ ¡Alerta confirmada!" : "🕒 ¡Gracias! Se ha registrado tu alerta.");
+  };
+  
+
+
+  const enviarAlerta = async (nombreEstacion, index) => {
+    const textoAlerta = nuevasAlertas[index];
+    if (!textoAlerta) return;
+  
+    const res = await fetch(`${API_URL}/alerts/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ station: nombreEstacion, alert: textoAlerta }),
+    });
+  
+    const data = await res.json();
+    alert(data.confirmed ? "✅ ¡Alerta confirmada!" : "🕒 ¡Gracias! Se ha registrado tu alerta.");
+    setMostrarPopupAlerta((prev) => ({ ...prev, [index]: false }));
+    setNuevasAlertas((prev) => ({ ...prev, [index]: "" }));
+  };  
+  
+  
 
   return (
     <div
@@ -114,6 +158,73 @@ const HomeScreen = () => {
                 <div id={`alerts-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
                   Cargando alertas...
                 </div>
+                <button
+                  style={{ marginTop: "5px" }}
+                  onClick={() =>
+                    setMostrarPopupAlerta((prev) => ({ ...prev, [index]: !prev[index] }))
+                  }
+                >
+                  🚨 ¿Hay algún problema?
+                </button>
+
+                {mostrarPopupAlerta[index] && (
+                  <div style={{ marginTop: "5px" }}>
+                    <p>Selecciona un problema o escribe uno:</p>
+                    {alertasPredefinidas.map((alerta, i) => (
+                      <button
+                        key={i}
+                        style={{ display: "block", margin: "2px 0", width: "100%" }}
+                        onClick={() => enviarAlertaDirecta(station.name, alerta)}
+                      >
+                        {alerta}
+                      </button>
+                    ))}
+                    {!nuevasAlertas[index] && (
+                      <button
+                        style={{ display: "block", margin: "2px 0", width: "100%" }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          setNuevasAlertas((prev) => ({ ...prev, [index]: "__escribiendo__" }));
+                        }}
+                      >
+                        Otro problema...
+                      </button>
+                    )}
+
+                    {nuevasAlertas[index] === "__escribiendo__" && (
+                      <>
+                        <input
+                          type="text"
+                          placeholder="Describe el problema..."
+                          value={textoLibreAlerta[index] || ""}
+                          onChange={(e) =>
+                            setTextoLibreAlerta((prev) => ({
+                              ...prev,
+                              [index]: e.target.value,
+                            }))
+                          }
+                          style={{ width: "90%", marginTop: "5px" }}
+                        />
+                        <button
+                          style={{ marginTop: "3px" }}
+                          onClick={() => {
+                            const texto = textoLibreAlerta[index];
+                            if (texto) {
+                              enviarAlertaDirecta(station.name, texto);
+                              setMostrarPopupAlerta((prev) => ({ ...prev, [index]: false }));
+                              setTextoLibreAlerta((prev) => ({ ...prev, [index]: "" }));
+                              setNuevasAlertas((prev) => ({ ...prev, [index]: "" }));
+                            }
+                          }}
+                        >
+                          Enviar
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 <LikeButton stationName={station.name} />
                 <div>
                   <strong>⏱️ Próximos trenes:</strong>
@@ -133,8 +244,8 @@ const HomeScreen = () => {
                     <p>Sin datos en tiempo real.</p>
                   )}
                 </div>
-              </Popup>
-            </Marker>
+            </Popup>
+          </Marker>
           ))
         ) : (
           <p style={{ color: "var(--text-color)", textAlign: "center" }}>
