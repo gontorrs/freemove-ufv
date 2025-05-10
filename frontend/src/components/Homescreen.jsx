@@ -32,7 +32,7 @@ const HomeScreen = () => {
         if (data.stations) {
           setMetroStations(data.stations);
           localStorage.setItem("allStations", JSON.stringify(data.stations));
-          console.log("📍 Estaciones cargadas:", data.stations);
+          console.log("📍 Stations loaded:", data.stations);
         }
       })
       .catch((error) => console.error("Error fetching stations:", error));
@@ -76,7 +76,7 @@ const HomeScreen = () => {
     });
   
     const data = await res.json();
-    alert(data.confirmed ? "✅ ¡Alerta confirmada!" : "🕒 ¡Gracias! Se ha registrado tu alerta.");
+    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
   };
   
 
@@ -92,7 +92,7 @@ const HomeScreen = () => {
     });
   
     const data = await res.json();
-    alert(data.confirmed ? "✅ ¡Alerta confirmada!" : "🕒 ¡Gracias! Se ha registrado tu alerta.");
+    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
     setMostrarPopupAlerta((prev) => ({ ...prev, [index]: false }));
     setNuevasAlertas((prev) => ({ ...prev, [index]: "" }));
   };  
@@ -145,7 +145,7 @@ const HomeScreen = () => {
                     if (alertsElement) {
                       alertsElement.innerHTML = alerts.length
                         ? alerts.map((a) => `🔔 ${a}`).join("<br>")
-                        : "✅ Sin alertas activas.";
+                        : "No alerts reported.";
                     }
                   },
                 }}
@@ -154,9 +154,9 @@ const HomeScreen = () => {
                 <p>
                   📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}
                 </p>
-                <p>🚇 Línea(s): {station.lines.join(", ")}</p>
+                <p>🚇 Line(s): {station.lines.join(", ")}</p>
                 <div id={`alerts-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
-                  Cargando alertas...
+                  Loading alerts...
                 </div>
                 <button
                   style={{ marginTop: "5px" }}
@@ -164,12 +164,12 @@ const HomeScreen = () => {
                     setMostrarPopupAlerta((prev) => ({ ...prev, [index]: !prev[index] }))
                   }
                 >
-                  🚨 ¿Hay algún problema?
+                  🚨 Is there a problem?
                 </button>
 
                 {mostrarPopupAlerta[index] && (
                   <div style={{ marginTop: "5px" }}>
-                    <p>Selecciona un problema o escribe uno:</p>
+                    <p>Select or write an alert:</p>
                     {alertasPredefinidas.map((alerta, i) => (
                       <button
                         key={i}
@@ -188,7 +188,7 @@ const HomeScreen = () => {
                           setNuevasAlertas((prev) => ({ ...prev, [index]: "__escribiendo__" }));
                         }}
                       >
-                        Otro problema...
+                        Different problem...
                       </button>
                     )}
 
@@ -196,7 +196,7 @@ const HomeScreen = () => {
                       <>
                         <input
                           type="text"
-                          placeholder="Describe el problema..."
+                          placeholder="Describe the problem..."
                           value={textoLibreAlerta[index] || ""}
                           onChange={(e) =>
                             setTextoLibreAlerta((prev) => ({
@@ -218,7 +218,7 @@ const HomeScreen = () => {
                             }
                           }}
                         >
-                          Enviar
+                          Send
                         </button>
                       </>
                     )}
@@ -227,7 +227,7 @@ const HomeScreen = () => {
 
                 <LikeButton stationName={station.name} />
                 <div>
-                  <strong>⏱️ Próximos trenes:</strong>
+                  <strong>⏱️ Next trains:</strong>
                   {station.times && station.times.length > 0 ? (
                     <ul>
                       {station.times.slice(0, 3).map((time, idx) => (
@@ -241,7 +241,7 @@ const HomeScreen = () => {
                       ))}
                     </ul>
                   ) : (
-                    <p>Sin datos en tiempo real.</p>
+                    <p>Without real time information.</p>
                   )}
                 </div>
             </Popup>
@@ -249,7 +249,7 @@ const HomeScreen = () => {
           ))
         ) : (
           <p style={{ color: "var(--text-color)", textAlign: "center" }}>
-            Cargando estaciones...
+            Loading stations...
           </p>
         )}
       </MapContainer>

@@ -6,10 +6,10 @@ alert_votes = defaultdict(lambda: defaultdict(int))
 confirmed_alerts = defaultdict(list)
 
 PRESET_ALERTS = [
-    "Ascensor averiado",
-    "Retraso en la línea",
-    "Escalera mecánica en reparación",
-    "Acceso limitado al andén"
+    "Elevator not working",
+    "Train not stopping at this station",
+    "Mechanical escalator not working",
+    "Limited access to platform",
 ]
 
 class AlertInput(BaseModel):
