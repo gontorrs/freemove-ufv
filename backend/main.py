@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request, HTTPException
+from contextlib import asynccontextmanager
 import uvicorn
 from utils import DataManager
 from station import MetroStation
@@ -12,7 +13,22 @@ from alerts import add_alert, AlertInput
 from alerts import get_preset_alerts
 import json
 
-app = FastAPI()
+# Startup and shutdown events
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Get the external API to fetch stations required by zip codes
+    print("Starting up...")
+    get_stations_and_save() # Fetching and saving stations
+    DataManager.initialize_data()  # Load the saved data into the environment
+
+    yield
+    
+    # Code to run at shutdown
+    print("Shutting down...")
+
+
+app = FastAPI(lifespan=lifespan)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,10 +39,11 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-async def startup():
-    #get_stations_and_save()
-    DataManager.initialize_data()
+# This is deprecated, but kept for reference
+# @app.on_event("startup")
+# async def startup():
+#     #get_stations_and_save()
+#     DataManager.initialize_data()
 
 @app.get("/")
 def root():
@@ -96,6 +113,7 @@ def get_line_details(line_name: str):
 def get_uniqueStops_zipcode(zip_codes):
     seen_codstops = set()
     unique_stops = []
+    print(f"Fetching stops for zip codes: {zip_codes}")
 
     for zip_code in zip_codes:
         data = get_stops_by_zip_code(zip_code)
@@ -114,8 +132,11 @@ def get_uniqueStops_zipcode(zip_codes):
 
 
 @app.get("/station_files")
-def get_stations_and_save():
-    zip_codes = ["28003", "28004", "28005"]
+def get_stations_and_save(): # 28013 is for testing new stations 
+    """Get all stations and save them to stations.json file """
+    # zip_codes = ["28004", "28005", "28013"]
+    print(f"Getting stations")
+    zip_codes = ["28001"]
     data = get_uniqueStops_zipcode(zip_codes)
 
     all_stops = data.get("stops", {}).get("Stop", [])
@@ -123,7 +144,7 @@ def get_stations_and_save():
     stations = {}
 
     for stop in all_stops:
-        if stop.get("codMode") != "4":
+        if stop.get("codMode") != "4": # 4 is for only metro stops
             continue
 
         cod_stop = stop["codStop"]
