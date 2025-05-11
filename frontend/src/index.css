@@ -70,12 +70,11 @@ button:focus-visible {
 
 /* === Colorblind & Accessibility Themes === */
 .color-theme-default {
-  --bg-color: #1a1a1a;
-  --text-color: #f5f5f5; 
-  --text-color: #fff; /* Default text color */  
+  --bg-color: #ffffff;
+  --text-color: #000000;
   --button-bg: #000;
   --button-text: #fff;
-  --sidebar-bg: #333; /* Default sidebar color */
+  --sidebar-bg: #333; 
   --accent-color: #007bff;
   --inactive-color: #bbb;
   --toggle-text-color: #000;
@@ -86,49 +85,46 @@ button:focus-visible {
   --text-color: #fff; 
   --button-bg: #ffff00;
   --button-text: #000;
-  --sidebar-bg: #ffff00; /* High contrast sidebar color */
+  --sidebar-bg: #ffff00; 
   --accent-color: #ffff00;
   --inactive-color: #888888;
   --toggle-text-color: #ffffff;
 }
 
 .color-theme-protanopia {
-  --bg-color: #2e2e2e;
-  --text-color: #ffffff;
-  --button-bg: #9c27b0;
+  --bg-color: #f4f4f4;
+  --text-color: #00008b;
+  --button-bg: #00838f;
   --button-text: #ffffff;
-  --sidebar-bg: #9c27b0; /* Protanopia sidebar color */
-  --accent-color: #9c27b0;
+  --sidebar-bg: #00838f; 
+  --accent-color: #00838f;
   --inactive-color: #888;
   --toggle-text-color: #000;
 }
 
 .color-theme-deuteranopia {
-  --bg-color: #2e2e2e;
-  --text-color: #ffffff;
+  --bg-color: #fdf6e3;
+  --text-color: #073642;
   --button-bg: #00acc1;
   --button-text: #ffffff;
-  --sidebar-bg: #00acc1; /* Deuteranopia sidebar color */
+  --sidebar-bg: #00acc1; 
   --accent-color: #00acc1;
   --inactive-color: #666;
   --toggle-text-color: #000;
 }
 
 .color-theme-tritanopia {
-  --bg-color: #2e2e2e;
-  --text-color: #ffffff;
+  --bg-color: #e0f7fa;
+  --text-color: #004d40;
   --button-bg: #ff7043;
   --button-text: #ffffff;
-  --sidebar-bg: #ff7043; /* Tritanopia sidebar color */
+  --sidebar-bg: #ff7043; 
   --accent-color: #ff7043;
   --inactive-color: #999;
   --toggle-text-color: #000;
 }
 
-/* Apply the sidebar background color */
 
-
-/* Usar las variables en tu app */
 body, .app-wrapper {
   background-color: var(--bg-color);
   color: var(--text-color);
@@ -140,37 +136,6 @@ body, .app-wrapper {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
 }
-
-/* Temas para accesibilidad por daltonismo */
-.color-theme-default {
-  --bg-color: #ffffff;
-  --text-color: #000000;
-}
-
-.color-theme-protanopia {
-  --bg-color: #f4f4f4;
-  --text-color: #00008b;
-}
-
-.color-theme-deuteranopia {
-  --bg-color: #fdf6e3;
-  --text-color: #073642;
-}
-
-.color-theme-tritanopia {
-  --bg-color: #e0f7fa;
-  --text-color: #004d40;
-}
-
-/* 
-.button-accessible {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-weight: bold;
-  border: 2px solid var(--text-color);
-} */
 
 
 /* Emergency Contact Card Styles Adapted for Colorblind Themes */
