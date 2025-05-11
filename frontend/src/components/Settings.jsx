@@ -7,7 +7,7 @@ import { useFontSize } from "./FontSizeContext.jsx";
 const Settings = () => {
   const { fontSize } = useFontSize();
   const [transportModes, setTransportModes] = useState({
-    bus: true,
+    bus: false,
     metro: true,
   });
   // const [tutorialStep, setTutorialStep] = useState(() => {
@@ -41,8 +41,12 @@ const Settings = () => {
       <ToggleSwitch 
         label="Bus" 
         checked={transportModes.bus} 
-        onChange={() => setTransportModes(prev => ({ ...prev, bus: !prev.bus }))} 
+        onChange={() => setTransportModes(prev => ({ ...prev, bus: !prev.bus }))}
+        disabled={true}
+        message="Coming in future updates"
       />
+
+      
       <ToggleSwitch 
         label="Metro" 
         checked={transportModes.metro} 
@@ -67,16 +71,16 @@ const styles = {
     paddingTop: "20px",
   },
   title: {
-    fontSize: "1.5em", // ✅ Tamaño relativo (se adapta con fontSize dinámico)
+    fontSize: "1.5em", 
     marginBottom: "20px",
   },
   subtitle: {
-    fontSize: "1.2em", // ✅ Tamaño relativo
+    fontSize: "1.2em", 
     marginBottom: "10px",
   },
   backLink: {
     textDecoration: "none",
-    fontSize: "1.2em", // ✅ Tamaño relativo
+    fontSize: "1.2em", 
     color: "var(--text-color)",
     marginTop: "20px",
   },
