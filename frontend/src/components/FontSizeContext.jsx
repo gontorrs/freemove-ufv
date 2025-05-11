@@ -8,7 +8,7 @@ export const FontSizeProvider = ({ children }) => {
   // Get font size from local storage or set a default value
   const getInitialFontSize = () => {
     const savedFontSize = localStorage.getItem("fontSize");
-    return savedFontSize ? parseInt(savedFontSize, 10) : 16;  // ✅ Start at 16px (default)
+    return savedFontSize ? parseInt(savedFontSize, 10) : 16; 
   };
 
   const [fontSize, setFontSize] = useState(getInitialFontSize);
@@ -19,8 +19,8 @@ export const FontSizeProvider = ({ children }) => {
   }, [fontSize]);
 
   // Functions to increase and decrease font size
-  const increaseFontSize = () => setFontSize((prev) => Math.min(prev + 2, 24));  // ✅ Max 24px
-  const decreaseFontSize = () => setFontSize((prev) => Math.max(prev - 2, 12));  // ✅ Min 12px
+  const increaseFontSize = () => setFontSize((prev) => Math.min(prev + 2, 24));  
+  const decreaseFontSize = () => setFontSize((prev) => Math.max(prev - 2, 12));  
 
   return (
     <FontSizeContext.Provider value={{ fontSize, increaseFontSize, decreaseFontSize }}>
