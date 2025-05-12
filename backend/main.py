@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from alerts import get_alerts_for_stations
 from navigation import find_route
 from citram_api.api.lines.lines import get_line_info
-from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_stops_by_custom_search
+from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_nearest_stops
 from alerts import add_alert, AlertInput
 from alerts import get_preset_alerts
 import json
@@ -18,6 +18,14 @@ import json
 async def lifespan(app: FastAPI):
     # Get the external API to fetch stations required by zip codes
     print("Starting up...")
+
+    # graph = DataManager.build_and_save_graph() # Build the graph and save it to a file to calculate routes over it
+    # print(graph)
+    # if graph:
+    #     print("Graph built and saved successfully.")
+    # else:
+    #     print("Failed to build and save the graph.")
+
     get_stations_and_save() # Fetching and saving stations
     DataManager.initialize_data()  # Load the saved data into the environment
 
@@ -134,9 +142,14 @@ def get_uniqueStops_zipcode(zip_codes):
 @app.get("/station_files")
 def get_stations_and_save(): # 28013 is for testing new stations 
     """Get all stations and save them to stations.json file """
-    # zip_codes = ["28004", "28005", "28013"]
     print(f"Getting stations")
-    zip_codes = ["28001"]
+    # zip_codes = ["28003", "28007", "28015", "28043"]
+    zip_codes = ["28003", "28043"]
+    # zip_codes = []
+    # for i in range(28001, 28089):
+    #     zip_codes.append([str(i).zfill(5)])
+    print(f"Fetching stops for zip code: {zip_codes}")
+
     data = get_uniqueStops_zipcode(zip_codes)
 
     all_stops = data.get("stops", {}).get("Stop", [])
@@ -228,6 +241,9 @@ async def get_alerts_for_given_stations(request: Request):
 @app.post("/alerts/report")
 def report_alert(alert: AlertInput):
     return add_alert(alert)
+
+
+
 
 
 @app.get("/navigation/{start_station}/{end_station}")
