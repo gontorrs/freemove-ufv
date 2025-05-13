@@ -12,6 +12,7 @@ from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, ge
 from alerts import add_alert, AlertInput
 from alerts import get_preset_alerts
 import json
+from navigation import find_route, normalize
 
 # Startup and shutdown events
 @asynccontextmanager
@@ -143,11 +144,8 @@ def get_stations_and_save(): # 28013 is for testing new stations
     """Get all stations and save them to stations.json file """
     print(f"Getting stations")
     # zip_codes = ["28003", "28007", "28015", "28043"]
-    # zip_codes = ["28003", "28043"]
     zip_codes = ["28003"]
-    # zip_codes = []
-    # for i in range(28001, 28089):
-    #     zip_codes.append([str(i).zfill(5)])
+    # zip_codes = ["28003", "28015", "28010", "28006", "28020", "29039", "28036", "28004"]
     print(f"Fetching stops for zip code: {zip_codes}")
 
     data = get_uniqueStops_zipcode(zip_codes)
@@ -243,39 +241,37 @@ def report_alert(alert: AlertInput):
     return add_alert(alert)
 
 
-
-
-
 @app.get("/navigation/{start_station}/{end_station}")
 def get_route(start_station: str, end_station: str):
     """
     Find the best route between two stations using the navigation module.
-    
-    Parameters:
-    - start_station: Name of the starting station
-    - end_station: Name of the destination station
-    
-    Returns a JSON response with route details or an error message
     """
-    # Capitalize station names for consistency
-    start_station = start_station.upper()
-    end_station = end_station.upper()
-    
+    start_station = normalize(start_station)
+    end_station = normalize(end_station)
+
     print(f"Finding route from '{start_station}' to '{end_station}'...")
-    
-    # Find the route - falls back to lines.json if stations data is incomplete
+
     route = find_route(start_station, end_station)
-    
-    # Check if an error occurred
+
     if "error" in route:
         raise HTTPException(status_code=404, detail=route["error"])
     
-    # Log success
-    print(f"Found route with {route['total_stops']} stops and {route['total_line_changes']} line changes")
-    
-    # Return the route as JSON
-    return route
+    try:
+        with open("stations.json", "r", encoding="utf-8") as f:
+            available_stations = json.load(f)
+        available_station_names = set(normalize(name) for name in available_stations.keys())
 
+        missing_stations = [station for station in route["path"] if normalize(station) not in available_station_names]
+
+        route["out_of_range"] = bool(missing_stations)
+        route["missing_stations"] = missing_stations
+    except Exception as e:
+        print(f"⚠️ Error al validar estaciones fuera de rango: {e}")
+        route["out_of_range"] = False
+        route["missing_stations"] = []
+
+    print(f"Found route with {route['total_stops']} stops and {route['total_line_changes']} line changes")
+    return route
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
