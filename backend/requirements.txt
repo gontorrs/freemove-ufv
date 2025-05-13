@@ -6,3 +6,7 @@ python-dotenv                        # Manejo de variables de entorno
 httpx                                # Cliente HTTP asíncrono
 requests
 git+https://github.com/jvicentem/citram-python-api.git
+sqlalchemy                           # SQL toolkit and ORM
+psycopg2-binary                      # PostgreSQL adapter
+passlib[bcrypt]                      # Password hashing
+python-jose[cryptography]            # JWT token handling

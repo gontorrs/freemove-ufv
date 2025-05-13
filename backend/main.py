@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, Request, HTTPException, Depends, status
 from contextlib import asynccontextmanager
 import uvicorn
 from utils import DataManager
@@ -13,6 +13,127 @@ from alerts import add_alert, AlertInput
 from alerts import get_preset_alerts
 import json
 from navigation import find_route, normalize
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker, Session
+from pydantic import BaseModel, EmailStr
+from passlib.context import CryptContext
+from os import getenv
+from datetime import datetime, timedelta
+from jose import jwt, JWTError
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from typing import Optional
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+# Database setup
+DB_HOST = getenv("DB_HOST", "db")
+DB_PORT = getenv("DB_PORT", "5432")
+DB_USER = getenv("DB_USER", "postgres")
+DB_PASSWORD = getenv("DB_PASSWORD", "postgres")
+DB_NAME = getenv("DB_NAME", "user_preferences_db")
+DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+
+# SQLAlchemy models
+Base = declarative_base()
+
+class User(Base):
+    __tablename__ = "users"
+    
+    user_id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True)
+    pw_hash = Column(String)
+    colorblind_type = Column(String, nullable=True)
+    font_size = Column(Integer, nullable=True)
+    transportation_mode = Column(String, nullable=True)
+
+# Create the database engine
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Password hashing
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# JWT settings
+SECRET_KEY = getenv("SECRET_KEY", "YOUR_SECRET_KEY_HERE")
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = int(getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+
+# OAuth2 scheme for token authentication
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+# Pydantic models for request/response
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    colorblind_type: Optional[str] = None
+    font_size: Optional[int] = None
+    transportation_mode: Optional[str] = None
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    email: Optional[str] = None
+
+# Database dependency
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+# Security functions
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+def authenticate_user(db, email: str, password: str):
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        return False
+    if not verify_password(password, user.pw_hash):
+        return False
+    return user
+
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.utcnow() + expires_delta
+    else:
+        expire = datetime.utcnow() + timedelta(minutes=15)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if email is None:
+            raise credentials_exception
+        token_data = TokenData(email=email)
+    except JWTError:
+        raise credentials_exception
+    user = db.query(User).filter(User.email == token_data.email).first()
+    if user is None:
+        raise credentials_exception
+    return user
 
 # Startup and shutdown events
 @asynccontextmanager
@@ -25,6 +146,17 @@ async def lifespan(app: FastAPI):
     #     print("Graph built and saved successfully.")
     # else:
     #     print("Failed to build and save the graph.")
+
+    # Create database tables if they don't exist
+    print("Checking database connection...")
+    try:
+        # Tables should already be created by the init.sql script in the db container
+        # This is just to verify the connection is working
+        conn = engine.connect()
+        conn.close()
+        print("Database connection successful!")
+    except Exception as e:
+        print(f"Database connection error: {e}")
 
     get_stations_and_save() # Fetching and saving stations
     DataManager.initialize_data()  # Load the saved data into the environment
@@ -47,11 +179,128 @@ app.add_middleware(
 )
 
 
-# This is deprecated, but kept for reference
-# @app.on_event("startup")
-# async def startup():
-#     #get_stations_and_save()
-#     DataManager.initialize_data()
+# User registration endpoint
+@app.post("/users/register", response_model=Token)
+def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
+    """Register a new user and return an access token"""
+    # Check if email already exists
+    existing_user = db.query(User).filter(User.email == user_data.email).first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
+    
+    # Create new user with hashed password
+    hashed_password = get_password_hash(user_data.password)
+    new_user = User(
+        email=user_data.email,
+        pw_hash=hashed_password,
+        colorblind_type=user_data.colorblind_type,
+        font_size=user_data.font_size,
+        transportation_mode=user_data.transportation_mode
+    )
+    
+    # Save to database
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    
+    # Create access token
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": new_user.email},
+        expires_delta=access_token_expires
+    )
+    
+    return {"access_token": access_token, "token_type": "bearer"}
+
+# User login endpoint (form-based for swagger UI)
+@app.post("/token", response_model=Token)
+def login_form_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """Login using form data and get access token (for Swagger UI)"""
+    user = authenticate_user(db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.email},
+        expires_delta=access_token_expires
+    )
+    
+    return {"access_token": access_token, "token_type": "bearer"}
+
+# User login endpoint (JSON-based for API clients)
+@app.post("/users/login", response_model=Token)
+def login_for_access_token(user_credentials: UserLogin, db: Session = Depends(get_db)):
+    """Login using JSON and get access token"""
+    user = authenticate_user(db, user_credentials.email, user_credentials.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.email},
+        expires_delta=access_token_expires
+    )
+    
+    return {"access_token": access_token, "token_type": "bearer"}
+
+# Get user profile endpoint (protected)
+@app.get("/users/me")
+def read_users_me(current_user: User = Depends(get_current_user)):
+    """Get current user profile information"""
+    return {
+        "email": current_user.email,
+        "colorblind_type": current_user.colorblind_type,
+        "font_size": current_user.font_size,
+        "transportation_mode": current_user.transportation_mode
+    }
+
+# User profile update model
+class UserUpdate(BaseModel):
+    colorblind_type: Optional[str] = None
+    font_size: Optional[int] = None
+    transportation_mode: Optional[str] = None
+
+# Update user preferences endpoint
+@app.put("/users/preferences")
+def update_user_preferences(
+    preferences: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update current user preferences"""
+    # Update only provided values
+    if preferences.colorblind_type is not None:
+        current_user.colorblind_type = preferences.colorblind_type
+    if preferences.font_size is not None:
+        current_user.font_size = preferences.font_size
+    if preferences.transportation_mode is not None:
+        current_user.transportation_mode = preferences.transportation_mode
+    
+    # Save changes to database
+    db.commit()
+    db.refresh(current_user)
+    
+    return {
+        "message": "Preferences updated successfully",
+        "user": {
+            "email": current_user.email,
+            "colorblind_type": current_user.colorblind_type,
+            "font_size": current_user.font_size,
+            "transportation_mode": current_user.transportation_mode
+        }
+    }
 
 @app.get("/")
 def root():
