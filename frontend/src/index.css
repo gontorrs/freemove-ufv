@@ -142,7 +142,7 @@ body, .app-wrapper {
 /* Emergency Contact Card Styles Adapted for Colorblind Themes */
 .emergency-card {
   background-color: var(--button-bg);
-  color: var(--button-text);
+  color: var(--button-text);  /* Set text color here */
   padding: 15px;
   border-radius: 10px;
   text-align: center;
@@ -151,15 +151,23 @@ body, .app-wrapper {
   margin: 10px;
   text-decoration: none;
   display: block;
-  transition: transform 0.2s ease-in-out;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, outline 0.2s ease-in-out;
   cursor: pointer;
+  outline: 2px solid transparent;
 }
 
-.emergency-card .relation {
-  font-size: 16px;
+/* 👁️ Hover and Focus Feedback */
+.emergency-card:hover,
+.emergency-card:focus {
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  outline: 3px dashed var(--accent-color);
+  outline-offset: 4px;
+  color: var(--button-text); /* ✅ Keep original text color on hover */
 }
 
+.emergency-card h3,
+.emergency-card .relation,
 .emergency-card .phone {
-  font-size: 18px;
-  font-weight: bold;
+  color: var(--button-text); /* ✅ Apply to child elements explicitly */
 }
