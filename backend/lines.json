@@ -1,7 +1,7 @@
 [
     {
         "name": "Line 1",
-        "color": "#00AEEF",
+        "color": "#30a3dc",
         "stations": [
             "PINAR DE CHAMARTÍN",
             "BAMBÚ",
@@ -40,7 +40,7 @@
     },
     {
         "name": "Line 2",
-        "color": "#E2007A",
+        "color": "#e0292f",
         "stations": [
             "CUATRO CAMINOS",
             "CANAL",
@@ -66,7 +66,7 @@
     },
     {
         "name": "Line 3",
-        "color": "#FFCC00",
+        "color": "#ffe114",
         "stations": [
             "MONCLOA",
             "ARGÜELLES",
@@ -90,7 +90,7 @@
     },
     {
         "name": "Line 4",
-        "color": "#8C6239",
+        "color": "#96bf0d",
         "stations": [
             "ARGÜELLES",
             "SAN BERNARDO",
@@ -119,7 +119,7 @@
     },
     {
         "name": "Line 5",
-        "color": "#00B140",
+        "color": "#96bf0d",
         "stations": [
             "ALAMEDA DE OSUNA",
             "EL CAPRICHO",
@@ -157,7 +157,7 @@
     },
     {
         "name": "Line 6",
-        "color": "#FF7900",
+        "color": "#9a9999",
         "stations": [
             "CUATRO CAMINOS",
             "NUEVOS MINISTERIOS",
@@ -190,7 +190,7 @@
     },
     {
         "name": "Line 7",
-        "color": "#FFDD00",
+        "color": "#f96611",
         "stations": [
             "PITIS",
             "ARROYOFRESNO",
@@ -213,14 +213,13 @@
             "ASCAO",
             "GARCIA NOBLEJAS",
             "SIMANCAS",
-            "SAN BLAS",
             "LAS MUSAS",
             "ESTADIO METROPOLITANO"
         ]
     },
     {
         "name": "Line 8",
-        "color": "#E4007C",
+        "color": "#f373b7",
         "stations": [
             "NUEVOS MINISTERIOS",
             "COLOMBIA",
@@ -234,7 +233,7 @@
     },
     {
         "name": "Line 9",
-        "color": "#ACA000",
+        "color": "#990d66",
         "stations": [
             "PACO DE LUCÍA",
             "MIRASIERRA",
@@ -242,7 +241,6 @@
             "BARRIO DEL PILAR",
             "VENTILLA",
             "PLAZA DE CASTILLA",
-            "DUQUE DE PASTRANA",
             "PÍO XII",
             "COLOMBIA",
             "CONCHA ESPINA",
@@ -269,7 +267,7 @@
     },
     {
         "name": "Line 10",
-        "color": "#0071BC",
+        "color": "#1b0c80",
         "stations": [
             "HOSPITAL INFANTA SOFÍA",
             "REYES CATÓLICOS",
@@ -306,7 +304,7 @@
     },
     {
         "name": "Line 11",
-        "color": "#00A94B",
+        "color": "#136926",
         "stations": [
             "PLAZA ELÍPTICA",
             "ABRANTES",
@@ -319,7 +317,7 @@
     },
     {
         "name": "Line 12",
-        "color": "#A500B5",
+        "color": "#999933",
         "stations": [
             "PUERTA DEL SUR",
             "PARQUE LISBOA",
