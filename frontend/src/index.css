@@ -234,18 +234,25 @@ body, .app-wrapper {
 
 
 
-/* === ToggleSwitch Component === */
+/* ===================== */
+/* ToggleSwitch Styles   */
+/* ===================== */
+
 .toggle-container {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 0.5em;
+  margin-bottom: 1em;
   background-color: var(--bg-color);
   color: var(--text-color);
-  padding: 1rem;
-  border-radius: 0.75rem;
+  padding: 1em;
+  border-radius: 0.75em;
+  transition: all 0.3s ease;
+  font-size: inherit; /* ✅ Ensures toggle components scale with app font size */
 }
+
+
 
 .toggle-container.disabled {
   opacity: 0.6;
@@ -256,12 +263,13 @@ body, .app-wrapper {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 1rem;
+  gap: 1em;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .toggle-label {
-  font-size: 1.2rem;
+  font-size: 1em;
   font-weight: bold;
   white-space: nowrap;
 }
@@ -269,14 +277,15 @@ body, .app-wrapper {
 .toggle-wrapper {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5em;
   cursor: pointer;
 }
 
 .toggle-track {
-  width: 60px;
-  height: 28px;
-  border-radius: 14px;
+  width: 3.75em;
+  height: 1.75em;
+  border-radius: 1em;
+  background-color: var(--inactive-color);
   position: relative;
   transition: background-color 0.3s ease;
   border: 1px solid var(--inactive-color);
@@ -287,36 +296,32 @@ body, .app-wrapper {
   background-color: var(--accent-color);
 }
 
-.toggle-track.off {
-  background-color: var(--inactive-color);
-}
-
 .toggle-thumb {
   position: absolute;
-  top: 3px;
-  left: 4px;
-  width: 22px;
-  height: 22px;
+  top: 0.2em;
+  left: 0.25em;
+  width: 1.3em;
+  height: 1.3em;
   border-radius: 50%;
-  background-color: #ffffff;
+  background-color: #fff;
   box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
   transition: left 0.3s ease;
-  z-index: 2;
 }
 
 .toggle-track.on .toggle-thumb {
-  left: 34px;
+  left: 2.2em;
 }
 
 .toggle-state {
-  font-size: 10px;
+  font-size: 0.9em;
   font-weight: bold;
   color: var(--toggle-text-color);
-  min-width: 24px;
+  min-width: 2em;
 }
 
 .toggle-message {
-  font-size: 0.9rem;
+  font-size: 0.9em;
   font-style: italic;
   color: var(--inactive-color);
 }
+
