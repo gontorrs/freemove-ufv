@@ -1,82 +1,30 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+// Import necessary libraries and components
+import React from "react";
 import EmergencyContactCard from "./EmergencyContactCard";
-//import Tutorial from "../components/Tutorial";
+import Tutorial from "../components/Tutorial";
 
+// Static list of emergency contacts
 const emergencyContacts = [
-  { id: 1, name: "Susan Light", relation: "Mom", phone: "+34 999999999" },
-  { id: 2, name: "James Brown", relation: "Dad", phone: "+34 999999999" },
-  { id: 3, name: "Jon Sanders", relation: "Grandad", phone: "+34 999999999" },
+  { id: 1, name: "Susan Light", relation: "Mom", phone: "+34 612345678" },
+  { id: 2, name: "James Brown", relation: "Dad", phone: "+34 687654321" },
+  { id: 3, name: "Jon Sanders", relation: "Grandad", phone: "+34 623456789" },
 ];
 
-const EmergencyContacts = () => {
-  // const [tutorialStep, setTutorialStep] = useState(() => {
-  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-  //   return tutorialCompleted ? 0 : 8; // Si está completado, no mostrar el tutorial
-  // });
-
-
-  // useEffect(() => {
-  //   if (tutorialStep === 0) return;
-
-  //   const handleTutorialClick = () => {
-  //     setTutorialStep((prevStep) => {
-  //       if (prevStep === 9) {
-  //         localStorage.setItem("tutorialCompleted", "true");
-  //         return 0;
-  //       }
-  //       return prevStep + 1;
-  //     });
-  //   };
-
-  //   document.addEventListener("click", handleTutorialClick);
-  //   return () => {
-  //     document.removeEventListener("click", handleTutorialClick);
-  //   };
-  // }, [tutorialStep]);
+const EmergencyContacts = ({ tutorialStep, onTutorialNext }) => {
   return (
-    <div style={{ padding: "10px" }}>
-      <h2 style={styles.title}>🚨 Emergency Contacts</h2>
-  
-      <div style={styles.cardContainer}>
+    // Main container
+    <div className="emergency-container">
+      {/* Section title */}
+      <h2 className="emergency-title">🚨 Emergency Contacts</h2>
+
+      {/* Contact cards container */}
+      <div className="emergency-card-container">
         {emergencyContacts.map((contact) => (
           <EmergencyContactCard key={contact.id} contact={contact} />
         ))}
       </div>
-  
-      {/* Mostrar tutorial solo en pasos 8 y 9
-      {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
-    </div> /* Corrected closing tag */
+    </div>
   );
-};
-
-// Estilos en línea
-const styles = {
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    height: "100vh",
-    background: "#181818",
-    color: "var(--text-color)",
-    paddingTop: "20px",
-  },
-  title: {
-    fontSize: "24px",
-    marginBottom: "20px",
-  },
-  cardContainer: {
-    display: "flex",
-    justifyContent: "center",
-    flexWrap: "wrap",
-    gap: "15px",
-  },
-  backLink: {
-    textDecoration: "none",
-    fontSize: "18px",
-    color: "var(--text-color)",
-    marginTop: "20px",
-  },
 };
 
 export default EmergencyContacts;

@@ -1,3 +1,4 @@
+// Import dependencies and components
 import React, { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -5,8 +6,9 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
-//import Tutorial from "./Tutorial.jsx";
 
+
+// Define Metro icon
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
   iconSize: [30, 30],
@@ -15,16 +17,17 @@ const metroIcon = new L.Icon({
 });
 
 const HomeScreen = () => {
+  // Context for font size
   const { fontSize } = useFontSize();
+
+  // State variables
   const [metroStations, setMetroStations] = useState([]);
-  const [nuevasAlertas, setNuevasAlertas] = useState({});
-  const [mostrarPopupAlerta, setMostrarPopupAlerta] = useState({});
-  const [alertasPredefinidas, setAlertasPredefinidas] = useState([]);  
-  const [textoLibreAlerta, setTextoLibreAlerta] = useState({});
+  const [newAlerts, setnewAlerts] = useState({});
+  const [showPopUpAlert, setShowPopUpAlert] = useState({});
+  const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);  
+  const [freeTextAlert, setFreeTextAlert] = useState({});
 
-
-
-  // Llamada al back
+  // Fetch metro stations from API
   useEffect(() => {
     fetch(`${API_URL}/stations`)
       .then((response) => response.json())
@@ -38,88 +41,85 @@ const HomeScreen = () => {
       .catch((error) => console.error("Error fetching stations:", error));
   }, []);
 
+  // Fetch predefined alerts from API
   useEffect(() => {
     fetch(`${API_URL}/alerts/presets`)
       .then((res) => res.json())
-      .then((data) => setAlertasPredefinidas(data));
+      .then((data) => setPredefinedAlerts(data));
   }, []);
   
-  
-  // const [tutorialStep, setTutorialStep] = useState(() => {
-  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-  //   return tutorialCompleted ? 0 : 1; // Si ya se completó, no mostrar el tutorial
-  // });
-
-  // const handleTutorialClick = () => {
-  //   setTutorialStep((prevStep) => {
-  //     if (prevStep === 9) {
-  //       localStorage.setItem("tutorialCompleted", "true"); // Guardar estado de completado
-  //       return 0; // Ocultar tutorial después del último paso
-  //     }
-  //     return prevStep + 1;
-  //   });
-  // };
-
-  // useEffect(() => {
-  //   if (tutorialStep > 0) {
-  //     document.addEventListener("click", handleTutorialClick);
-  //   }
-  //   return () => {
-  //     document.removeEventListener("click", handleTutorialClick);
-  //   };
-  // }, [tutorialStep]);
-  const enviarAlertaDirecta = async (nombreEstacion, alertaTexto) => {
+  // Function to send predefined alert to the backend
+  const sendDirectAlert = async (stationName, alertText) => {
     const res = await fetch(`${API_URL}/alerts/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ station: nombreEstacion, alert: alertaTexto }),
+      body: JSON.stringify({ station: stationName, alert: alertText }),
     });
   
     const data = await res.json();
     alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
   };
   
-
-
-  const enviarAlerta = async (nombreEstacion, index) => {
-    const textoAlerta = nuevasAlertas[index];
-    if (!textoAlerta) return;
+  // Function to send custom alert after pressing the button
+  const sendAlert = async (stationName, index) => {
+    const textAlert = newAlerts[index];
+    if (!textAlert) return;
   
     const res = await fetch(`${API_URL}/alerts/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ station: nombreEstacion, alert: textoAlerta }),
+      body: JSON.stringify({ station: stationName, alert: textAlert }),
     });
   
     const data = await res.json();
     alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
-    setMostrarPopupAlerta((prev) => ({ ...prev, [index]: false }));
-    setNuevasAlertas((prev) => ({ ...prev, [index]: "" }));
+    
+    // Reset the alert input popup
+    setShowPopUpAlert((prev) => ({ ...prev, [index]: false }));
+    setnewAlerts((prev) => ({ ...prev, [index]: "" }));
   };  
   
   
-
   return (
     <div
       style={{
         fontSize: `${fontSize}px`,
-        height: "100vh",
-        width: "100vw",
+        minHeight: "95vh",
+        width: "100%",
         backgroundColor: "var(--bg-color)",
+        display: "flex",
+        flexDirection: "column",
+        padding: "1rem 0"
       }}
     >
-      <h1 style={{ color: "var(--text-color)" }}>🏙️ Madrid Metro Map</h1>
+      <h1 style={{
+        fontSize: `${fontSize + 8}px`,
+        fontWeight: "bold",
+        color: "var(--text-color)",
+        marginBottom: "0.5rem",
+      }}>
+        🏙️ Madrid Metro Map
+      </h1>
 
       <MapContainer
         center={[40.4283, -3.7070]}
         zoom={14}
-        style={{ height: "85vh", width: "97.5%" }}
+        style={{
+          width: "95%",
+          height: window.innerWidth < 480 ? "48vh" : "60vh",
+          margin: "0 auto",
+          minHeight: "570px"
+        }}
       >
+
+          
+        {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
         />
 
+        {/* Map markers for each metro station */}
         {metroStations.length > 0 ? (
           metroStations.map((station, index) => (
             <Marker
@@ -130,8 +130,10 @@ const HomeScreen = () => {
               ]}
               icon={metroIcon}
             >
+              {/* Popup for each station */}
               <Popup
                 eventHandlers={{
+                  // When popup is added, fetch current alerts for the station
                   add: async () => {
                     const response = await fetch(`${API_URL}/alerts`, {
                       method: "POST",
@@ -141,6 +143,7 @@ const HomeScreen = () => {
                     const data = await response.json();
                     const alerts = data[station.name] || [];
 
+                    // Update the popup with the alerts
                     const alertsElement = document.getElementById(`alerts-${index}`);
                     if (alertsElement) {
                       alertsElement.innerHTML = alerts.length
@@ -150,56 +153,67 @@ const HomeScreen = () => {
                   },
                 }}
               >
+                {/* Static station info */}
                 <h3>{station.name}</h3>
                 <p>
                   📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}
                 </p>
                 <p>🚇 Line(s): {station.lines.join(", ")}</p>
+
+                {/* Dynamic alerts section */}
                 <div id={`alerts-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
                   Loading alerts...
                 </div>
+
+                 {/* Button to report a problem (shows alert options) */}
                 <button
                   style={{ marginTop: "5px" }}
                   onClick={() =>
-                    setMostrarPopupAlerta((prev) => ({ ...prev, [index]: !prev[index] }))
+                    setShowPopUpAlert((prev) => ({ ...prev, [index]: !prev[index] }))
                   }
                 >
                   🚨 Is there a problem?
                 </button>
 
-                {mostrarPopupAlerta[index] && (
+                {/* Alert popup shown when user clicks the alert button */}
+                {showPopUpAlert[index] && (
                   <div style={{ marginTop: "5px" }}>
                     <p>Select or write an alert:</p>
-                    {alertasPredefinidas.map((alerta, i) => (
+
+                    {/* Predefined alert buttons */}
+                    {showPredefinedAlerts.map((alert, i) => (
                       <button
                         key={i}
                         style={{ display: "block", margin: "2px 0", width: "100%" }}
-                        onClick={() => enviarAlertaDirecta(station.name, alerta)}
+                        onClick={() => sendDirectAlert(station.name, alert)}
                       >
-                        {alerta}
+                        {alert}
                       </button>
                     ))}
-                    {!nuevasAlertas[index] && (
+
+                    {/* Option to report a different issue (custom input) */}
+                    {!newAlerts[index] && (
                       <button
                         style={{ display: "block", margin: "2px 0", width: "100%" }}
                         onClick={(e) => {
                           e.stopPropagation();
                           e.preventDefault();
-                          setNuevasAlertas((prev) => ({ ...prev, [index]: "__escribiendo__" }));
+                          setnewAlerts((prev) => ({ ...prev, [index]: "__Typing__" }));
                         }}
                       >
                         Different problem...
                       </button>
                     )}
 
-                    {nuevasAlertas[index] === "__escribiendo__" && (
+                    {/* Input field for custom alert */}
+                    {newAlerts[index] === "__Typing__" && (
                       <>
                         <input
                           type="text"
                           placeholder="Describe the problem..."
-                          value={textoLibreAlerta[index] || ""}
+                          value={freeTextAlert[index] || ""}
                           onChange={(e) =>
-                            setTextoLibreAlerta((prev) => ({
+                            setFreeTextAlert((prev) => ({
                               ...prev,
                               [index]: e.target.value,
                             }))
@@ -209,12 +223,12 @@ const HomeScreen = () => {
                         <button
                           style={{ marginTop: "3px" }}
                           onClick={() => {
-                            const texto = textoLibreAlerta[index];
-                            if (texto) {
-                              enviarAlertaDirecta(station.name, texto);
-                              setMostrarPopupAlerta((prev) => ({ ...prev, [index]: false }));
-                              setTextoLibreAlerta((prev) => ({ ...prev, [index]: "" }));
-                              setNuevasAlertas((prev) => ({ ...prev, [index]: "" }));
+                            const text = freeTextAlert[index];
+                            if (text) {
+                              sendDirectAlert(station.name, text);
+                              setShowPopUpAlert((prev) => ({ ...prev, [index]: false }));
+                              setFreeTextAlert((prev) => ({ ...prev, [index]: "" }));
+                              setnewAlerts((prev) => ({ ...prev, [index]: "" }));
                             }
                           }}
                         >
@@ -225,7 +239,10 @@ const HomeScreen = () => {
                   </div>
                 )}
 
+                {/* Like button to favorite the station */}
                 <LikeButton stationName={station.name} />
+
+                {/* Upcoming train times (limited to 3) */}
                 <div>
                   <strong>⏱️ Next trains:</strong>
                   {station.times && station.times.length > 0 ? (
@@ -248,12 +265,12 @@ const HomeScreen = () => {
           </Marker>
           ))
         ) : (
+          // Loading message while stations are being fetched
           <p style={{ color: "var(--text-color)", textAlign: "center" }}>
             Loading stations...
           </p>
         )}
       </MapContainer>
-      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };

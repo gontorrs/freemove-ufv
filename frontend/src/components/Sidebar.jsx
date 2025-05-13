@@ -1,25 +1,44 @@
+// Import necessary libraries and components
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaHome, FaHeart, FaUser, FaCog, FaExclamationTriangle, FaBars, FaTimes } from "react-icons/fa"; // Iconos
+import {
+  FaHome,
+  FaHeart,
+  FaUser,
+  FaCog,
+  FaExclamationTriangle,
+  FaBars,
+  FaTimes,
+} from "react-icons/fa"; 
 import { useFontSize } from "./FontSizeContext.jsx";
+import "../index.css"; 
 
+// Sidebar component with toggleable menu
 const Sidebar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const { fontSize } = useFontSize();
+  const [isOpen, setIsOpen] = useState(false); // State to track if sidebar is open
+  const { fontSize } = useFontSize(); // Access global font size
 
+  // Toggle sidebar open/close
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
   };
 
   return (
     <div>
-      <button onClick={toggleSidebar} style={styles.menuButton}>
+      {/* Menu toggle button (hamburger or close icon) */}
+      <button onClick={toggleSidebar} className="sidebar-menu-button">
         {isOpen ? <FaTimes size={25} /> : <FaBars size={25} />}
       </button>
 
-      <div style={{ ...styles.sidebar, right: isOpen ? "0" : "-250px" }}>
-        <h2 style={{ ...styles.title, fontSize: `${fontSize}px` }}>Menu</h2>
-        <ul style={styles.navList}>
+      {/* Sidebar content container */}
+      <div className={`sidebar-container ${isOpen ? "open" : ""}`}>
+        {/* Title */}
+        <h2 className="sidebar-title" style={{ fontSize: `${fontSize}px` }}>
+          Menu
+        </h2>
+
+        {/* Navigation list */}
+        <ul className="sidebar-nav-list">
           {[
             { path: "/", label: "🏠 Home" },
             { path: "/favorites", label: "❤️ Favorites" },
@@ -28,8 +47,12 @@ const Sidebar = () => {
             { path: "/emergency-contacts", label: "🚨 Emergency Contacts" },
           ].map((item, index) => (
             <li key={index}>
-              <Link to={item.path} style={{ ...styles.navItem, fontSize: `${fontSize}px` }}>
-                {item.icon} {item.label}
+              <Link
+                to={item.path}
+                className="sidebar-nav-item"
+                style={{ fontSize: `${fontSize}px` }}
+              >
+                {item.label}
               </Link>
             </li>
           ))}
@@ -37,51 +60,6 @@ const Sidebar = () => {
       </div>
     </div>
   );
-};
-
-// Estilos en línea para Sidebar a la derecha
-const styles = {
-  menuButton: {
-    position: "fixed",
-    top: "15px",
-    right: "15px",
-    background: "transparent",
-    border: "none",
-    cursor: "pointer",
-    zIndex: 1000,
-    color: "var(--text-color)",
-  },
-  sidebar: {
-    position: "fixed",
-    top: "0",
-    right: "-250px",
-    width: "250px",
-    height: "100vh",
-    paddingTop: "20px",
-    transition: "right 0.3s ease",
-    zIndex: 999,
-    backgroundColor: "var(--sidebar-bg)", // Fixed camelCase
-    color: "var(--button-text)",
-  },
-  title: {
-    textAlign: "center",
-    marginBottom: "20px",
-  },
-  navList: {
-    listStyle: "none",
-    padding: "0",
-  },
-  navItem: {
-    display: "flex",
-    alignItems: "center",
-    textDecoration: "none",
-    color: "var(--button-text)",
-    padding: "15px 20px",
-    transition: "background 0.3s",
-  },
-  icon: {
-    marginRight: "10px",
-  },
 };
 
 export default Sidebar;
