@@ -2,9 +2,9 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ToggleSwitch from "./ToggleSwitch";
 import { useFontSize } from "./FontSizeContext.jsx";
-//import Tutorial from "./Tutorial.jsx";
+import Tutorial from "./Tutorial.jsx";
 
-const Settings = () => {
+const Settings = ({ tutorialStep, onTutorialNext }) => {
   const { fontSize } = useFontSize();
   const [transportModes, setTransportModes] = useState({
     bus: false,
@@ -53,7 +53,6 @@ const Settings = () => {
         onChange={() => setTransportModes(prev => ({ ...prev, metro: !prev.metro }))} 
       />
 
-      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };

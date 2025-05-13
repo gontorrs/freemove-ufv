@@ -18,7 +18,7 @@ import json
 async def lifespan(app: FastAPI):
     # Get the external API to fetch stations required by zip codes
     print("Starting up...")
-    get_stations_and_save() # Fetching and saving stations
+    #get_stations_and_save() # Fetching and saving stations
     DataManager.initialize_data()  # Load the saved data into the environment
 
     yield

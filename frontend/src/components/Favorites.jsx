@@ -5,7 +5,7 @@ import L from "leaflet";
 import { Link } from "react-router-dom";
 import LikeButton from "./LikeButton";
 import { useFontSize } from "./FontSizeContext.jsx";
-//import Tutorial from "./Tutorial.jsx";
+import Tutorial from "./Tutorial.jsx";
 
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
@@ -14,7 +14,7 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-const Favorites = () => {
+const Favorites = ({ tutorialStep, onTutorialNext }) => {
   const { fontSize } = useFontSize();
   const [allStations, setAllStations] = useState([]);
   const [favorites, setFavorites] = useState([]);
@@ -149,7 +149,6 @@ const Favorites = () => {
           </Marker>
         ))}
       </MapContainer>
-      {/* {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
     </div>
   );
 };
