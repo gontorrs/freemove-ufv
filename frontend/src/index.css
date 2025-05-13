@@ -231,3 +231,92 @@ body, .app-wrapper {
 .sidebar-nav-item:hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
+
+
+
+/* === ToggleSwitch Component === */
+.toggle-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+
+.toggle-container.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.toggle-label {
+  font-size: 1.2rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.toggle-track {
+  width: 60px;
+  height: 28px;
+  border-radius: 14px;
+  position: relative;
+  transition: background-color 0.3s ease;
+  border: 1px solid var(--inactive-color);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-track.on {
+  background-color: var(--accent-color);
+}
+
+.toggle-track.off {
+  background-color: var(--inactive-color);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+  transition: left 0.3s ease;
+  z-index: 2;
+}
+
+.toggle-track.on .toggle-thumb {
+  left: 34px;
+}
+
+.toggle-state {
+  font-size: 10px;
+  font-weight: bold;
+  color: var(--toggle-text-color);
+  min-width: 24px;
+}
+
+.toggle-message {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--inactive-color);
+}
