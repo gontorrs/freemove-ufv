@@ -171,3 +171,63 @@ body, .app-wrapper {
 .emergency-card .phone {
   color: var(--button-text); /* ✅ Apply to child elements explicitly */
 }
+
+
+/* Sidebar toggle button */
+.sidebar-menu-button {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  color: var(--text-color);
+}
+
+/* Sidebar container */
+.sidebar-container {
+  position: fixed;
+  top: 0;
+  right: -250px;
+  width: 250px;
+  height: 100vh;
+  padding-top: 20px;
+  transition: right 0.3s ease;
+  z-index: 999;
+  background-color: var(--sidebar-bg);
+  color: var(--button-text);
+}
+
+/* Sidebar open state */
+.sidebar-container.open {
+  right: 0;
+}
+
+/* Sidebar title */
+.sidebar-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Navigation list inside sidebar */
+.sidebar-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Each item link */
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--button-text);
+  padding: 15px 20px;
+  transition: background 0.3s;
+}
+
+/* Optional hover effect */
+.sidebar-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
