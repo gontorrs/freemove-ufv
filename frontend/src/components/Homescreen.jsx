@@ -167,27 +167,27 @@ const HomeScreen = () => {
         >
 
           <div style={{ flex: "1 1 250px", minWidth: "200px" }}>
-            <h2 style={{ margin: 0 }}>📋 Detalles del trayecto</h2>
+            <h2 style={{ margin: 0 }}>📋 Trip details</h2>
             {ruta.out_of_range && (
               <div style={{ color: "red", fontWeight: "bold", marginTop: "1rem" }}>
-                ⚠️ Parte del trayecto está fuera del área de prueba piloto.
+                ⚠️ Part of the journey is outside our scope.
               </div>
             )}
 
-            <p><strong>Total de paradas:</strong> {ruta.total_stops}</p>
-            <p><strong>Cambios de línea:</strong> {ruta.total_line_changes}</p>
+            <p><strong>Total number of stops:</strong> {ruta.total_stops}</p>
+            <p><strong>Line changes:</strong> {ruta.total_line_changes}</p>
           </div>
 
           <div style={{ flex: "3 1 500px" }}>
             {ruta.segments.map((segment, i) => (
               <div key={i} style={{ marginBottom: "1rem" }}>
-                <h3 style={{ color: segment.line_color, margin: "0.5rem 0" }}>🚇 Línea {segment.line}</h3>
+                <h3 style={{ color: segment.line_color, margin: "0.5rem 0" }}>🚇 {segment.line}</h3>
                 <ul style={{ listStyleType: "none", paddingLeft: 0, margin: 0 }}>
                   {segment.stations.map((station, j) => {
-                    let symbol = "🟢 Parada";
-                    if (j === 0 && i === 0) symbol = "🔵 Origen";
-                    else if (j === segment.stations.length - 1 && i === ruta.segments.length - 1) symbol = "🔴 Destino";
-                    else if (j === 0 || j === segment.stations.length - 1) symbol = "🔄 Transbordo";
+                    let symbol = "🟢 Stop";
+                    if (j === 0 && i === 0) symbol = "🔵 Origin";
+                    else if (j === segment.stations.length - 1 && i === ruta.segments.length - 1) symbol = "🔴 Destination";
+                    else if (j === 0 || j === segment.stations.length - 1) symbol = "🔄 Transfer";
 
                     return (
                       <li key={j} style={{ display: "inline-block", marginRight: "1rem" }}>
@@ -196,11 +196,30 @@ const HomeScreen = () => {
                     );
                   })}
                 </ul>
+
+                {/* Línea divisoria + mensaje de transbordo */}
                 {i < ruta.segments.length - 1 && (
-                  <p style={{ fontStyle: "italic" }}>⬇️ Transbordo a línea {ruta.segments[i + 1].line}</p>
+                  <>
+                    <hr style={{
+                      border: "none",
+                      height: "2px",
+                      backgroundColor: "#e74c3c",
+                      margin: "1rem 0",
+                      width: "100%"
+                    }} />
+                    <p style={{
+                      fontStyle: "italic",
+                      fontWeight: "bold",
+                      textAlign: "center",
+                      marginBottom: "1rem"
+                    }}>
+                      ⬇️ Transfer to line <span style={{ color: ruta.segments[i + 1].line_color }}>{ruta.segments[i + 1].line}</span>
+                    </p>
+                  </>
                 )}
               </div>
             ))}
+
           </div>
         </div>
       )}
