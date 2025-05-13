@@ -7,22 +7,6 @@ This document explains how to run the tests for the Madrid Metro Navigation Syst
 - Docker installed and running
 - Python 3.x installed (for local unit testing)
 
-## Test Types
-
-The backend includes two types of tests:
-
-1. **Unit Tests** (`nav_test.py`) - Tests individual components of the navigation module
-2. **API Tests** (`test_api.py`) - Tests the FastAPI endpoints and integration with the navigation system
-
-## Running Tests Locally
-
-For quick unit testing during development, you can run the navigation unit tests directly:
-
-```bash
-# From the backend directory
-python -m unittest nav_test.py
-```
-
 ## Running Tests in Docker Container
 
 For complete testing, especially the API tests, you should run tests inside the Docker container:
