@@ -1,9 +1,9 @@
 const Tutorial = ({ step, onNext }) => {
   const messages = [ // tutorial messages
     "Select a metro station to see details",
-    "Click on the heart if you want to add it to your favorites destinations",
-    "Click on the menu icon on the right",
-    "Here you can see all the options you have, try clicking on the favorites option",
+    "If you click on the heart if you want to add it to your favorites destinations",
+    "Here you see the menu icon on the right",
+    "You can see all the options you have, try clicking on the favorites option",
     "You can see all your favorite stations here while all the other dissapear. \n Now try clicking on the profile option",
     "As you can see, here you can adjust how the app looks and feels.",
     "You can increase or decrease the text size and change the color theme for better accessibility.\n Let's try the settings option",
@@ -29,28 +29,47 @@ const Tutorial = ({ step, onNext }) => {
 
   if (step === 0) return null;
 
-  return (
-      <div
-        style={{
+return (
+  <>
+    {/* Overlay que bloquea la interacción */}
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        zIndex: 9998,
+        backgroundColor: "rgba(0, 0, 0, 0)", // transparente
+        pointerEvents: "auto",
+      }}
+      onClick={(e) => e.stopPropagation()} // evita clics fuera
+    />
+
+    {/* Cuadro del tutorial */}
+    <div
+      style={{
         position: "absolute",
         zIndex: 9999,
-        pointerEvents: "auto",
         top: positions[step - 1].top,
         left: positions[step - 1].left,
         transform: positions[step - 1].transform,
         opacity: 1,
-        }}
-      >
+        pointerEvents: "auto", // este sí recibe clics
+      }}
+    >
       <div
         style={{
           backgroundColor: "white",
           padding: "10px",
           borderRadius: "5px",
+          border: "2px solid black",
           boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
-          pointerEvents: "auto",
         }}
       >
-        <p style={{ color: "black", whiteSpace: "pre-line" }}>{messages[step - 1]}</p>
+        <p style={{ color: "black", whiteSpace: "pre-line" }}>
+          {messages[step - 1]}
+        </p>
         <button
           onClick={onNext}
           style={{
@@ -60,14 +79,15 @@ const Tutorial = ({ step, onNext }) => {
             color: "white",
             border: "none",
             borderRadius: "4px",
-            cursor: "pointer"
+            cursor: "pointer",
           }}
         >
           Okay
         </button>
       </div>
     </div>
-  );
-};
+  </>
+);
+}
 
 export default Tutorial;
