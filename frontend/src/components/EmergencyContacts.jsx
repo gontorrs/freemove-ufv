@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import EmergencyContactCard from "./EmergencyContactCard";
-//import Tutorial from "../components/Tutorial";
+import Tutorial from "../components/Tutorial";
 
 const emergencyContacts = [
   { id: 1, name: "Susan Light", relation: "Mom", phone: "+34 999999999" },
@@ -9,7 +9,7 @@ const emergencyContacts = [
   { id: 3, name: "Jon Sanders", relation: "Grandad", phone: "+34 999999999" },
 ];
 
-const EmergencyContacts = () => {
+const EmergencyContacts = ({ tutorialStep, onTutorialNext }) => {
   // const [tutorialStep, setTutorialStep] = useState(() => {
   //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
   //   return tutorialCompleted ? 0 : 8; // Si está completado, no mostrar el tutorial
@@ -43,9 +43,8 @@ const EmergencyContacts = () => {
           <EmergencyContactCard key={contact.id} contact={contact} />
         ))}
       </div>
-  
-      {/* Mostrar tutorial solo en pasos 8 y 9
-      {tutorialStep > 0 && <Tutorial step={tutorialStep} />} */}
+
+
     </div> /* Corrected closing tag */
   );
 };

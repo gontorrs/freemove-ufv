@@ -30,17 +30,16 @@ const Profile = () => {
         <span role="img" aria-label="profile">🧑‍💼</span> Profile Page
       </h1>
       <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
-        This is your profile settings.
+        Select the prefered font size.
       </p>
-      <div className="flex gap-2 mb-4">
-        <button onClick={increaseFontSize} className="bg-black text-white px-4 py-2 rounded">
-          Increase Font Size
-        </button>
-        <button onClick={decreaseFontSize} className="bg-black text-white px-4 py-2 rounded">
-          Decrease Font Size
-        </button>
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+        <button className="themed-button" onClick={increaseFontSize}>Increase Font Size</button>
+        <button className="themed-button" onClick={decreaseFontSize}>Decrease Font Size</button>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
+        Select the prefered color theme.
+      </p>
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
         <button onClick={() => handleThemeChange('default')} className="button-accessible">Default</button>
         <button onClick={() => handleThemeChange('high-contrast')} className="button-accessible">High Contrast</button>
         <button onClick={() => handleThemeChange('protanopia')} className="button-accessible">Protanopia</button>

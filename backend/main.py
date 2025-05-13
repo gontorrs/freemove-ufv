@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request, HTTPException
+from contextlib import asynccontextmanager
 import uvicorn
 from utils import DataManager
 from station import MetroStation
@@ -7,10 +8,34 @@ from fastapi.middleware.cors import CORSMiddleware
 from alerts import get_alerts_for_stations
 from navigation import find_route
 from citram_api.api.lines.lines import get_line_info
-from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_stops_by_custom_search
+from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_nearest_stops
+from alerts import add_alert, AlertInput
+from alerts import get_preset_alerts
 import json
 
-app = FastAPI()
+# Startup and shutdown events
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Get the external API to fetch stations required by zip codes
+    print("Starting up...")
+    # graph = DataManager.build_and_save_graph() # Build the graph and save it to a file to calculate routes over it
+    # print(graph)
+    # if graph:
+    #     print("Graph built and saved successfully.")
+    # else:
+    #     print("Failed to build and save the graph.")
+
+    get_stations_and_save() # Fetching and saving stations
+    DataManager.initialize_data()  # Load the saved data into the environment
+
+    yield
+    
+    # Code to run at shutdown
+    print("Shutting down...")
+
+
+app = FastAPI(lifespan=lifespan)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,10 +46,11 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-async def startup():
-    get_stations_and_save()
-    DataManager.initialize_data()
+# This is deprecated, but kept for reference
+# @app.on_event("startup")
+# async def startup():
+#     #get_stations_and_save()
+#     DataManager.initialize_data()
 
 @app.get("/")
 def root():
@@ -94,6 +120,7 @@ def get_line_details(line_name: str):
 def get_uniqueStops_zipcode(zip_codes):
     seen_codstops = set()
     unique_stops = []
+    print(f"Fetching stops for zip codes: {zip_codes}")
 
     for zip_code in zip_codes:
         data = get_stops_by_zip_code(zip_code)
@@ -112,8 +139,17 @@ def get_uniqueStops_zipcode(zip_codes):
 
 
 @app.get("/station_files")
-def get_stations_and_save():
-    zip_codes = ["28003", "28004", "28005"]
+def get_stations_and_save(): # 28013 is for testing new stations 
+    """Get all stations and save them to stations.json file """
+    print(f"Getting stations")
+    # zip_codes = ["28003", "28007", "28015", "28043"]
+    # zip_codes = ["28003", "28043"]
+    zip_codes = ["28003"]
+    # zip_codes = []
+    # for i in range(28001, 28089):
+    #     zip_codes.append([str(i).zfill(5)])
+    print(f"Fetching stops for zip code: {zip_codes}")
+
     data = get_uniqueStops_zipcode(zip_codes)
 
     all_stops = data.get("stops", {}).get("Stop", [])
@@ -121,7 +157,7 @@ def get_stations_and_save():
     stations = {}
 
     for stop in all_stops:
-        if stop.get("codMode") != "4":
+        if stop.get("codMode") != "4": # 4 is for only metro stops
             continue
 
         cod_stop = stop["codStop"]
@@ -188,46 +224,58 @@ def get_stations_and_save():
     return {"message": f"{len(stations)} stations with times saved successfully."}
 
 
+@app.get("/alerts/presets")
+def get_presets():
+    return get_preset_alerts()
+
+
+
 @app.post("/alerts")
-async def get_alerts(request: Request):
-    """
-    Expects JSON like:
-    { "stations": ["Sol", "Moncloa"] }
-    Returns alerts for each station if any exist
-    """
-    data = await request.json()
-    station_names = [name.capitalize() for name in data.get("stations", [])]
+async def get_alerts_for_given_stations(request: Request):
+    body = await request.json()
+    station_names = body.get("stations", [])
     return get_alerts_for_stations(station_names)
 
+
+
+@app.post("/alerts/report")
+def report_alert(alert: AlertInput):
+    return add_alert(alert)
+
+
+
+
+
 @app.get("/navigation/{start_station}/{end_station}")
-def get_navigation_route(start_station: str, end_station: str):
+def get_route(start_station: str, end_station: str):
     """
-    Find the best route between two stations using Dijkstra's algorithm
+    Find the best route between two stations using the navigation module.
     
     Parameters:
     - start_station: Name of the starting station
     - end_station: Name of the destination station
     
-    Returns a route with path, number of stops, line changes, and journey segments
+    Returns a JSON response with route details or an error message
     """
-    # Capitalize station names to match our data format
-    # start_station = start_station.capitalize()
-    # end_station = end_station.capitalize()
+    # Capitalize station names for consistency
+    start_station = start_station.upper()
+    end_station = end_station.upper()
     
-    # Get stations data
-    stations = DataManager.get_stations()
+    print(f"Finding route from '{start_station}' to '{end_station}'...")
     
-    # Check if both stations exist
-    if start_station not in stations:
-        raise HTTPException(status_code=404, detail=f"Station '{start_station}' not found")
+    # Find the route - falls back to lines.json if stations data is incomplete
+    route = find_route(start_station, end_station)
     
-    if end_station not in stations:
-        raise HTTPException(status_code=404, detail=f"Station '{end_station}' not found")
+    # Check if an error occurred
+    if "error" in route:
+        raise HTTPException(status_code=404, detail=route["error"])
     
-    # Find the route using Dijkstra's algorithm
-    route = find_route(start_station, end_station, stations)
+    # Log success
+    print(f"Found route with {route['total_stops']} stops and {route['total_line_changes']} line changes")
     
+    # Return the route as JSON
     return route
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

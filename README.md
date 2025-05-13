@@ -28,20 +28,14 @@ Navigating cities can be challenging for individuals with reduced mobility. Exis
 
 ## Technologies Used
 - **Backend:** FastAPI (Python) for high-performance API handling.
-- **Frontend:** Leaflet.js for interactive maps.
-- **Data Sources:** GTFS and GTFS Realtime for live transit tracking.
+- **Frontend:** React framework and Leaflet.js library for interactive maps.
+- **Data Sources:** Citram Python API for CRTM (Consorcio Regional de Transportes de Madrid)
 - **Deployment:** Docker for containerization, Fly.io for hosting.
 - **Version Control:** GitHub for source code management.
 - **Project Management:** Word, Outlook, Discord for communication, and Figma for UI/UX design.
 
 ## Scope
-FreeMove will be launched as a pilot project covering six stations of Madrid's Metro Line 2:
-- Cuatro Caminos
-- Canal
-- Quevedo
-- San Bernardo
-- Noviciado
-- Santo Domingo
+FreeMove will be launched as a pilot project covering a small portion of Madrid Metro network system.
 
 The project will also integrate nearby bus stops to offer multi-modal navigation options.
 
@@ -60,8 +54,9 @@ Clone the repository:
 ## Containers creation and deployment
 To get started with the backend and frontend containers working, it is only needed to run the following command (as it has all been set up to start automatically inside the .yml file):
 ```sh
-docker compose -f 'docker-compose.yml' up --build
+docker compose up --build
 ```
+You must take into account the loading times of the stops into the backend container is of a few minutes for each zip code, it will take a around ten minutes to display three or four zip codes. 
 
 ## Contribution Guidelines
 - Follow best coding practices and maintain clear documentation.
@@ -69,4 +64,4 @@ docker compose -f 'docker-compose.yml' up --build
 - Adhere to the Scrum methodology for development and task management.
 
 ## Contact
-For more information, reach out to any team members or use our Discord channel for project discussions.
+For more information, reach out to any team members for project discussions.
