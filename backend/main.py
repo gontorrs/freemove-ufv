@@ -144,7 +144,8 @@ def get_stations_and_save(): # 28013 is for testing new stations
     """Get all stations and save them to stations.json file """
     print(f"Getting stations")
     # zip_codes = ["28003", "28007", "28015", "28043"]
-    zip_codes = ["28003", "28043"]
+    # zip_codes = ["28003", "28043"]
+    zip_codes = ["28003"]
     # zip_codes = []
     # for i in range(28001, 28089):
     #     zip_codes.append([str(i).zfill(5)])
@@ -247,34 +248,35 @@ def report_alert(alert: AlertInput):
 
 
 @app.get("/navigation/{start_station}/{end_station}")
-def get_navigation_route(start_station: str, end_station: str):
+def get_route(start_station: str, end_station: str):
     """
-    Find the best route between two stations using Dijkstra's algorithm
+    Find the best route between two stations using the navigation module.
     
     Parameters:
     - start_station: Name of the starting station
     - end_station: Name of the destination station
     
-    Returns a route with path, number of stops, line changes, and journey segments
+    Returns a JSON response with route details or an error message
     """
-    # Capitalize station names to match our data format
-    # start_station = start_station.capitalize()
-    # end_station = end_station.capitalize()
+    # Capitalize station names for consistency
+    start_station = start_station.capitalize()
+    end_station = end_station.capitalize()
     
-    # Get stations data
-    stations = DataManager.get_stations()
+    print(f"Finding route from '{start_station}' to '{end_station}'...")
     
-    # Check if both stations exist
-    if start_station not in stations:
-        raise HTTPException(status_code=404, detail=f"Station '{start_station}' not found")
+    # Find the route - falls back to lines.json if stations data is incomplete
+    route = find_route(start_station, end_station)
     
-    if end_station not in stations:
-        raise HTTPException(status_code=404, detail=f"Station '{end_station}' not found")
+    # Check if an error occurred
+    if "error" in route:
+        raise HTTPException(status_code=404, detail=route["error"])
     
-    # Find the route using Dijkstra's algorithm
-    route = find_route(start_station, end_station, stations)
+    # Log success
+    print(f"Found route with {route['total_stops']} stops and {route['total_line_changes']} line changes")
     
+    # Return the route as JSON
     return route
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

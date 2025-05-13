@@ -2,6 +2,8 @@ import heapq
 import json
 from typing import Dict, List, Tuple, Set, Optional
 from station import Station
+import requests
+import time
 import os
 
 def load_lines_data():
@@ -222,14 +224,12 @@ def identify_line_changes(path: List[str]) -> List[Dict]:
 def find_route(start_station: str, end_station: str, stations: Dict[str, Station] = None) -> Dict:
     """
     Find the best route between two stations based on number of stops
-    Returns a dictionary with the complete route information
-    The stations parameter is optional - if not provided, will use lines.json directly
+    Returns a dictionary with the complete route information including coordinates
     """
+    
     # Build the graph of the metro network
-    if stations:
-        graph = build_graph(stations)
-    else:
-        graph = build_graph_from_lines_json()
+
+    graph = build_graph_from_lines_json()
     
     # Check if stations exist in the graph
     if start_station not in graph:
@@ -262,10 +262,65 @@ def find_route(start_station: str, end_station: str, stations: Dict[str, Station
     # Get line changes information
     segments = identify_line_changes(path)
     
+    # Get coordinates for each station in the path
+    station_coords = {}
+    
+    # Try to get coordinates from the stations dictionary first (if available)
+    if stations:
+        for station_name in path:
+            if station_name in stations and hasattr(stations[station_name], 'coordinates'):
+                coords = stations[station_name].coordinates
+                if coords and len(coords) == 2:
+                    station_coords[station_name] = {"lat": coords[0], "lng": coords[1]}
+    
+    # For any stations without coordinates, fetch from OpenStreetMap
+    missing_stations = [s for s in path if s not in station_coords]
+    if missing_stations:
+        for station_name in missing_stations:
+            # Add "Metro" to station name for better results
+            search_query = f"Station {station_name} Madrid"
+            
+            # Setup request params
+            url = "https://nominatim.openstreetmap.org/search"
+            params = {
+                "q": search_query,
+                "format": "json",
+                "limit": 1
+            }
+            headers = {
+                "User-Agent": "FreeMoveApp/1.0 (navigation_module)"
+            }
+            
+            try:
+                response = requests.get(url, params=params, headers=headers)
+                data = response.json()
+                
+                if data:
+                    station_coords[station_name] = {
+                        "lat": float(data[0]["lat"]),
+                        "lng": float(data[0]["lon"])
+                    }
+                else:
+                    print(f"No coordinates found for {station_name}")
+                    station_coords[station_name] = {"lat": 0, "lng": 0}  # Default if not found
+                
+                # Be nice to the API - add a small delay between requests
+                time.sleep(0.3)
+                
+            except Exception as e:
+                print(f"Error getting coordinates for {station_name}: {str(e)}")
+                station_coords[station_name] = {"lat": 0, "lng": 0}  # Default if error
+    
+    # Add coordinates to the segments
+    for segment in segments:
+        segment_stations = segment["stations"]
+        segment["station_coordinates"] = [station_coords.get(s, {"lat": 0, "lng": 0}) for s in segment_stations]
+    
     # Build the response
     return {
         "path": path,
-        "total_stops": int(total_stops),  # Convert from float to int for clarity
+        "total_stops": int(total_stops),
         "total_line_changes": len(segments) - 1,
-        "segments": segments
+        "segments": segments,
+        "coordinates": station_coords  # Add all coordinates as a top-level property
     }
