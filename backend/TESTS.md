@@ -33,28 +33,11 @@ For complete testing, especially the API tests, you should run tests inside the 
 # From the backend directory
 docker compose up --build -d
 ```
-
-2. Run the tests inside the container:
-
-```bash
-# Execute tests inside the running container
-docker exec -it backend_service python -m unittest nav_test.py
-docker exec -it backend_service python -m unittest test_api.py
-```
-
-3. Alternatively, use the test.sh script with the "tests" parameter:
+2. If running in WSL or with Docker Desktop for Windows, you might need to use:
 
 ```bash
-# From the backend directory
-chmod +x test.sh  # Make sure the script is executable
-./test.sh tests   # Runs both test files
-```
-
-4. If running in WSL or with Docker Desktop for Windows, you might need to use:
-
-```bash
-docker exec -it backend_service bash -c "python -m unittest nav_test.py"
-docker exec -it backend_service bash -c "python -m unittest test_api.py"
+docker exec -it backend_service bash -c "python nav_test.py"
+docker exec -it backend_service bash -c "python test_api.py"
 ```
 
 ## Test Output

@@ -259,8 +259,8 @@ def get_route(start_station: str, end_station: str):
     Returns a JSON response with route details or an error message
     """
     # Capitalize station names for consistency
-    start_station = start_station.capitalize()
-    end_station = end_station.capitalize()
+    start_station = start_station.upper()
+    end_station = end_station.upper()
     
     print(f"Finding route from '{start_station}' to '{end_station}'...")
     
