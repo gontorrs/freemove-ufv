@@ -22,7 +22,6 @@ const ToggleSwitch = ({ label, checked, onChange, disabled = false, message = ""
   flexWrap: "wrap", 
 };
 
-
   const labelStyle = {
     fontSize: "1.2rem",
     fontWeight: "bold",

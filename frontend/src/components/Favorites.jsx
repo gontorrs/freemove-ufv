@@ -1,3 +1,4 @@
+// Import necessary libraries and components
 import React, { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -5,8 +6,9 @@ import L from "leaflet";
 import { Link } from "react-router-dom";
 import LikeButton from "./LikeButton";
 import { useFontSize } from "./FontSizeContext.jsx";
-import Tutorial from "./Tutorial.jsx";
+import { API_URL } from "../App.jsx";
 
+// Define Metro icon
 const metroIcon = new L.Icon({
   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
   iconSize: [30, 30],
@@ -14,16 +16,15 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-const Favorites = ({ tutorialStep, onTutorialNext }) => {
+const Favorites = () => {
+  // Context for font size
   const { fontSize } = useFontSize();
+
+  // State variables
   const [allStations, setAllStations] = useState([]);
   const [favorites, setFavorites] = useState([]);
-  // const [tutorialStep, setTutorialStep] = useState(() => {
-  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-  //   return tutorialCompleted ? 0 : 5; // Si está completado, no mostrar el tutorial
-  // });
 
-  // Al montar, leemos del localStorage
+  // On mount, load stations and favorites from localStorage
   useEffect(() => {
     const storedStations = localStorage.getItem("allStations");
     if (storedStations) {
@@ -35,67 +36,81 @@ const Favorites = ({ tutorialStep, onTutorialNext }) => {
     }
   }, []);
 
-  // Al cambiar "favorites", volvemos a filtrar
+  // Filter stations to only show the user's favorites
   const favoriteStations = allStations.filter((station) =>
     favorites.includes(station.name)
   );
 
-  // Función que se le pasará a LikeButton
+  // Update favorite list when LikeButton is toggled
   const handleToggleFavorite = (updatedFavorites) => {
     setFavorites(updatedFavorites);
   };
 
-  // const handleTutorialClick = () => {
-  //   setTutorialStep((prevStep) => {
-  //     if (prevStep === 5) {
-  //       return 0;
-  //     }
-  //     return prevStep < 6 ? prevStep + 1 : 0;
-  //   });
-  // };
-
-  // useEffect(() => {
-  //   if (tutorialStep > 4) {
-  //     document.addEventListener("click", handleTutorialClick);
-  //   }
-  //   return () => {
-  //     document.removeEventListener("click", handleTutorialClick);
-  //   };
-  // }, [tutorialStep]);
   return (
     <div
       style={{
         fontSize: `${fontSize}px`,
-        height: "100vh",
-        width: "100vw",
+        minHeight: "95vh",
+        width: "100%",
         backgroundColor: "var(--bg-color)",
+        display: "flex",
+        flexDirection: "column",
+        overflowY: "auto",
       }}
     >
+      {/* Title and intro */}
       <div style={{ padding: "10px" }}>
-        <h1 style={{ fontSize: `${fontSize + 8}px`, fontWeight: "bold" }}>
-          <span role="img" aria-label="profile">❤️</span> Favourites
+        <h1
+          style={{
+            fontSize: `${fontSize + 8}px`,
+            fontWeight: "bold",
+            marginBottom: "0.5rem",
+          }}
+        >
+          <span role="img" aria-label="profile">
+            ❤️
+          </span>{" "}
+          Favourites
         </h1>
-        <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
-          This are your favourite stations. Click on the heart icon to add or remove them from your favourites.
+        <p
+          style={{
+            fontSize: `${fontSize}px`,
+            margin: 0,
+            lineHeight: "1.4",
+            padding: "0 12px",
+            wordBreak: "break-word",
+            maxWidth: "100%",
+          }}
+        >
+          Your favourite stations. Tap the heart icon to add or remove them.
         </p>
       </div>
 
+      {/* Responsive Map Container */}
       <MapContainer
-              center={[40.4283, -3.7070]}
-              zoom={14}
-              style={{ height: "85vh", width: "97.5%" }}
+        center={[40.4283, -3.7070]}
+        zoom={14}
+        style={{
+          width: "95%",
+          height: window.innerWidth < 480 ? "48vh" : "60vh",
+          margin: "0 auto",
+          minHeight: "550px",
+        }}
       >
+        {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
         />
 
+        {/* Map markers for each favorite station */}
         {favoriteStations.map((station, idx) => (
           <Marker
             key={idx}
             position={[station.coordinates[0], station.coordinates[1]]}
             icon={metroIcon}
           >
+            {/* Popup for each station */}
             <Popup
               eventHandlers={{
                 add: async () => {
@@ -111,23 +126,31 @@ const Favorites = ({ tutorialStep, onTutorialNext }) => {
                   if (alertsElement) {
                     alertsElement.innerHTML = alerts.length
                       ? alerts.map((a) => `🔔 ${a}`).join("<br>")
-                      : "✅ Sin alertas activas.";
+                      : "✅ No alerts reported.";
                   }
                 },
               }}
             >
               <h3>{station.name}</h3>
               <p>📍 Lat: {station.coordinates.join(", ")}</p>
-              <p>🚇 Línea(s): {station.lines.join(", ")}</p>
-              <div id={`alerts-${idx}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
-                Cargando alertas...
+              <p>🚇 Line(s): {station.lines.join(", ")}</p>
+
+              <div
+                id={`alerts-${idx}`}
+                style={{ marginTop: "5px", fontWeight: "bold" }}
+              >
+                Loading alerts...
               </div>
+
+              {/* Like button to favorite the station */}
               <LikeButton
                 stationName={station.name}
                 onToggleFavorite={handleToggleFavorite}
               />
+
+              {/* Upcoming train times (limited to 3) */}
               <div>
-                <strong>⏱️ Próximos trenes:</strong>
+                <strong>⏱️ Next trains:</strong>
                 {station.times && station.times.length > 0 ? (
                   <ul>
                     {station.times.slice(0, 3).map((time, timeIdx) => (
@@ -141,11 +164,10 @@ const Favorites = ({ tutorialStep, onTutorialNext }) => {
                     ))}
                   </ul>
                 ) : (
-                  <p>Sin datos en tiempo real.</p>
+                  <p>Without real-time data.</p>
                 )}
               </div>
             </Popup>
-
           </Marker>
         ))}
       </MapContainer>
