@@ -1,7 +1,7 @@
 [
     {
         "name": "Line 1",
-        "color": "#00AEEF",
+        "color": "#30a3dc",
         "stations": [
             "PINAR DE CHAMARTÍN",
             "BAMBÚ",
@@ -15,14 +15,14 @@
             "RÍOS ROSAS",
             "IGLESIA",
             "BILBAO",
-            "TRIBNUNAL",
+            "TRIBUNAL",
             "GRAN VÍA",
             "SOL",
             "TIRSO DE MOLINA",
             "ANTÓN MARTÍN",
             "ESTACIÓN DEL ARTE",
             "ATOCHA RENFE",
-            "MENDÉNDEZ PELAYO",
+            "MENÉNDEZ PELAYO",
             "PACÍFICO",
             "PUENTE DE VALLECAS",
             "NUEVA NUMANCIA",
@@ -40,7 +40,7 @@
     },
     {
         "name": "Line 2",
-        "color": "#E2007A",
+        "color": "#e0292f",
         "stations": [
             "CUATRO CAMINOS",
             "CANAL",
@@ -66,7 +66,7 @@
     },
     {
         "name": "Line 3",
-        "color": "#FFCC00",
+        "color": "#ffe114",
         "stations": [
             "MONCLOA",
             "ARGÜELLES",
@@ -85,12 +85,13 @@
             "CIUDAD DE LOS ANGELES",
             "VILLAVERDE BAJO CRUCE",
             "SAN CRISTÓBAL",
-            "VILLAVERDE ALTO"
+            "VILLAVERDE ALTO",
+            "EL CASAR"
         ]
     },
     {
         "name": "Line 4",
-        "color": "#8C6239",
+        "color": "#814109",
         "stations": [
             "ARGÜELLES",
             "SAN BERNARDO",
@@ -105,7 +106,7 @@
             "AVENIDA DE AMÉRICA",
             "PROSPERIDAD",
             "ALFONSO XIII",
-            "AVENIDA DE A PAZ",
+            "AVENIDA DE LA PAZ",
             "ARTURO SORIA",
             "ESPERANZA",
             "CANILLAS",
@@ -119,7 +120,7 @@
     },
     {
         "name": "Line 5",
-        "color": "#00B140",
+        "color": "#96bf0d",
         "stations": [
             "ALAMEDA DE OSUNA",
             "EL CAPRICHO",
@@ -146,7 +147,7 @@
             "MARQUÉS DE VADILLO",
             "URGEL",
             "OPORTO",
-            "VISTALEGRE",
+            "VISTA ALEGRE",
             "CARABANCHEL",
             "EUGENIA DE MONTIJO",
             "ALUCHE",
@@ -157,7 +158,7 @@
     },
     {
         "name": "Line 6",
-        "color": "#FF7900",
+        "color": "#9a9999",
         "stations": [
             "CUATRO CAMINOS",
             "NUEVOS MINISTERIOS",
@@ -165,7 +166,7 @@
             "AVENIDA DE AMÉRICA",
             "DIEGO DE LEÓN",
             "MANUEL BECERRA",
-            "O'DONELL",
+            "O'DONNELL",
             "SAINZ DE BARANDA",
             "CONDE DE CASAL",
             "PACÍFICO",
@@ -190,7 +191,7 @@
     },
     {
         "name": "Line 7",
-        "color": "#FFDD00",
+        "color": "#f96611",
         "stations": [
             "PITIS",
             "ARROYOFRESNO",
@@ -220,7 +221,7 @@
     },
     {
         "name": "Line 8",
-        "color": "#E4007C",
+        "color": "#f373b7",
         "stations": [
             "NUEVOS MINISTERIOS",
             "COLOMBIA",
@@ -234,7 +235,7 @@
     },
     {
         "name": "Line 9",
-        "color": "#ACA000",
+        "color": "#990d66",
         "stations": [
             "PACO DE LUCÍA",
             "MIRASIERRA",
@@ -269,7 +270,7 @@
     },
     {
         "name": "Line 10",
-        "color": "#0071BC",
+        "color": "#1b0c80",
         "stations": [
             "HOSPITAL INFANTA SOFÍA",
             "REYES CATÓLICOS",
@@ -306,7 +307,7 @@
     },
     {
         "name": "Line 11",
-        "color": "#00A94B",
+        "color": "#136926",
         "stations": [
             "PLAZA ELÍPTICA",
             "ABRANTES",
@@ -319,7 +320,7 @@
     },
     {
         "name": "Line 12",
-        "color": "#A500B5",
+        "color": "#999933",
         "stations": [
             "PUERTA DEL SUR",
             "PARQUE LISBOA",
@@ -335,7 +336,7 @@
             "PARQUE EUROPA",
             "FUENLABRADA CENTRAL",
             "PARQUE DE LOS ESTADOS",
-            "ARROYYO CULEBRO",
+            "ARROYO CULEBRO",
             "CONSERVATORIO",
             "ALONSO DE MENDOZA",
             "GETAFE CENTRAL",
