@@ -1,2 +1,3 @@
+*.old
 backend/stations.json
 backend/graph.json
