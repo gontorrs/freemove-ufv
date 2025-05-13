@@ -6,7 +6,7 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
-
+import { Polyline } from "react-leaflet";
 
 // Define Metro icon
 const metroIcon = new L.Icon({
@@ -21,10 +21,15 @@ const HomeScreen = () => {
   const { fontSize } = useFontSize();
 
   // State variables
+  const [origen, setOrigen] = useState("");
+  const [destino, setDestino] = useState("");
+  const [ruta, setRuta] = useState(null);
+
+
   const [metroStations, setMetroStations] = useState([]);
   const [newAlerts, setnewAlerts] = useState({});
   const [showPopUpAlert, setShowPopUpAlert] = useState({});
-  const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);  
+  const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);
   const [freeTextAlert, setFreeTextAlert] = useState({});
 
   // Fetch metro stations from API
@@ -47,7 +52,7 @@ const HomeScreen = () => {
       .then((res) => res.json())
       .then((data) => setPredefinedAlerts(data));
   }, []);
-  
+
   // Function to send predefined alert to the backend
   const sendDirectAlert = async (stationName, alertText) => {
     const res = await fetch(`${API_URL}/alerts/report`, {
@@ -55,36 +60,36 @@ const HomeScreen = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ station: stationName, alert: alertText }),
     });
-  
+
     const data = await res.json();
     alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
   };
-  
+
   // Function to send custom alert after pressing the button
   const sendAlert = async (stationName, index) => {
     const textAlert = newAlerts[index];
     if (!textAlert) return;
-  
+
     const res = await fetch(`${API_URL}/alerts/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ station: stationName, alert: textAlert }),
     });
-  
+
     const data = await res.json();
     alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
-    
+
     // Reset the alert input popup
     setShowPopUpAlert((prev) => ({ ...prev, [index]: false }));
     setnewAlerts((prev) => ({ ...prev, [index]: "" }));
-  };  
-  
-  
+  };
+
+
   return (
     <div
       style={{
         fontSize: `${fontSize}px`,
-        minHeight: "95vh",
+        minHeight: "100%",
         width: "100%",
         backgroundColor: "var(--bg-color)",
         display: "flex",
@@ -92,6 +97,7 @@ const HomeScreen = () => {
         padding: "1rem 0"
       }}
     >
+
       <h1 style={{
         fontSize: `${fontSize + 8}px`,
         fontWeight: "bold",
@@ -100,7 +106,81 @@ const HomeScreen = () => {
       }}>
         🏙️ Madrid Metro Map
       </h1>
+      <div style={{ display: "flex", gap: "10px", margin: "0 auto 1rem", flexWrap: "wrap", justifyContent: "center" }}>
+        <input
+          type="text"
+          placeholder="Origen"
+          value={origen}
+          onChange={(e) => setOrigen(e.target.value)}
+          style={{ padding: "5px", fontSize: "1rem" }}
+        />
+        <input
+          type="text"
+          placeholder="Destino"
+          value={destino}
+          onChange={(e) => setDestino(e.target.value)}
+          style={{ padding: "5px", fontSize: "1rem" }}
+        />
+        <button
+          onClick={async () => {
+            if (!origen || !destino) {
+              alert("Introduce origen y destino.");
+              return;
+            }
+            try {
+              const res = await fetch(`${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`);
+              const data = await res.json();
+              if (data.detail) {
+                alert(data.detail);
+                setRuta(null);
+              } else {
+                setRuta(data);
+                console.log("✅ Ruta recibida:", data);
+              }
+            } catch (err) {
+              alert("Error al buscar ruta.");
+              console.error(err);
+            }
+          }}
+          style={{ padding: "5px 10px", fontSize: "1rem" }}
+        >
+          Buscar ruta
+        </button>
+      </div>
+      {ruta && ruta.segments && (
+        <div style={{ marginTop: "1.5rem", padding: "1rem", border: "1px solid #ccc", borderRadius: "8px", background: "#fff", maxWidth: "600px", margin: "1rem auto" }}>
+          <h2 style={{ textAlign: "center" }}>📋 Detalles del trayecto</h2>
+          {ruta.segments.map((segment, i) => (
+            <div key={i} style={{ marginBottom: "1rem" }}>
+              <h3 style={{ color: segment.line_color }}>🚇 Línea {segment.line}</h3>
+              <ul style={{ listStyleType: "none", paddingLeft: 0 }}>
+                {segment.stations.map((station, j) => {
+                  let symbol = "🟢 Parada";
+                  if (j === 0 && i === 0) symbol = "🔵 Origen";
+                  else if (j === segment.stations.length - 1 && i === ruta.segments.length - 1) symbol = "🔴 Destino";
+                  else if (j === 0 || j === segment.stations.length - 1) symbol = "🔄 Transbordo";
 
+                  return (
+                    <li key={j} style={{ margin: "4px 0" }}>
+                      {symbol} <strong>{station}</strong>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {i < ruta.segments.length - 1 && (
+                <div style={{ textAlign: "center", margin: "1rem 0", fontStyle: "italic" }}>
+                  ⬇️ Transbordo a línea {ruta.segments[i + 1].line}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <hr />
+          <p><strong>Total de paradas:</strong> {ruta.total_stops}</p>
+          <p><strong>Cambios de línea:</strong> {ruta.total_line_changes}</p>
+        </div>
+      )}
       <MapContainer
         center={[40.4283, -3.7070]}
         zoom={14}
@@ -112,7 +192,7 @@ const HomeScreen = () => {
         }}
       >
 
-          
+
         {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -165,7 +245,7 @@ const HomeScreen = () => {
                   Loading alerts...
                 </div>
 
-                 {/* Button to report a problem (shows alert options) */}
+                {/* Button to report a problem (shows alert options) */}
                 <button
                   style={{ marginTop: "5px" }}
                   onClick={() =>
@@ -261,14 +341,34 @@ const HomeScreen = () => {
                     <p>Without real time information.</p>
                   )}
                 </div>
-            </Popup>
-          </Marker>
+              </Popup>
+            </Marker>
           ))
         ) : (
           // Loading message while stations are being fetched
           <p style={{ color: "var(--text-color)", textAlign: "center" }}>
             Loading stations...
           </p>
+        )}
+        {ruta && ruta.segments && ruta.segments.length > 0 && (
+          ruta.segments.map((segment, i) => {
+            console.log("Segment", i, segment);
+
+            const coords = segment.station_coordinates.map(coord => {
+              if (!coord || isNaN(coord.lat) || isNaN(coord.lng)) {
+                console.warn("Invalid coordinate in segment", segment);
+              }
+              return [coord.lat, coord.lng];
+            });
+
+            return (
+              <Polyline
+                key={i}
+                positions={coords}
+                pathOptions={{ color: segment.line_color || "blue", weight: 5 }}
+              />
+            );
+          })
         )}
       </MapContainer>
     </div>
