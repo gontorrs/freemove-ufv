@@ -168,6 +168,12 @@ const HomeScreen = () => {
 
           <div style={{ flex: "1 1 250px", minWidth: "200px" }}>
             <h2 style={{ margin: 0 }}>📋 Detalles del trayecto</h2>
+            {ruta.out_of_range && (
+              <div style={{ color: "red", fontWeight: "bold", marginTop: "1rem" }}>
+                ⚠️ Parte del trayecto está fuera del área de prueba piloto.
+              </div>
+            )}
+
             <p><strong>Total de paradas:</strong> {ruta.total_stops}</p>
             <p><strong>Cambios de línea:</strong> {ruta.total_line_changes}</p>
           </div>
@@ -368,7 +374,7 @@ const HomeScreen = () => {
             Loading stations...
           </p>
         )}
-        {ruta && ruta.segments && ruta.segments.length > 0 && (
+        {ruta && ruta.segments && !ruta.out_of_range && ruta.segments.length > 0 && (
           ruta.segments.map((segment, i) => {
             console.log("Segment", i, segment);
 
