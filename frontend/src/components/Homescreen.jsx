@@ -31,6 +31,30 @@ const HomeScreen = () => {
   const [showPopUpAlert, setShowPopUpAlert] = useState({});
   const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);
   const [freeTextAlert, setFreeTextAlert] = useState({});
+  const [loading, setLoading] = useState(false);
+  const normalize = (text) =>
+    text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+  const knownStationNames = new Set(metroStations.map(st => normalize(st.name)));
+  const missingStations = ruta?.coordinates
+    ? Object.entries(ruta.coordinates)
+      .filter(([name]) => !knownStationNames.has(normalize(name)))
+      .map(([name, coords]) => ({
+        name,
+        lat: coords.lat,
+        lng: coords.lng
+      }))
+    : [];
+  const linesByStation = {};
+  ruta?.segments?.forEach(segment => {
+    segment.stations.forEach(stationName => {
+      const normName = normalize(stationName);
+      if (!linesByStation[normName]) linesByStation[normName] = new Set();
+      linesByStation[normName].add(segment.line);
+    });
+  });
+
+
+
 
   // Fetch metro stations from API
   useEffect(() => {
@@ -125,6 +149,7 @@ const HomeScreen = () => {
               alert("Introduce origin and destination.");
               return;
             }
+            setLoading(true);
             try {
               const res = await fetch(
                 `${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`
@@ -140,12 +165,21 @@ const HomeScreen = () => {
             } catch (err) {
               alert("Error when searching for trip.");
               console.error(err);
+            } finally {
+              setLoading(false); // ✅ Esto es CLAVE
             }
           }}
         >
           Buscar ruta
         </button>
       </div>
+      {loading && (
+        <div style={{ margin: "1rem auto" }}>
+          <div className="spinner" />
+          <p style={{ textAlign: "center", color: "var(--text-color)" }}>Calculating route...</p>
+        </div>
+      )}
+
 
       {ruta && ruta.segments && (
         <div
@@ -165,15 +199,8 @@ const HomeScreen = () => {
             fontSize: window.innerWidth < 480 ? "0.9rem" : "1rem"
           }}
         >
-
           <div style={{ flex: "1 1 250px", minWidth: "200px" }}>
             <h2 style={{ margin: 0 }}>📋 Trip details</h2>
-            {ruta.out_of_range && (
-              <div style={{ color: "red", fontWeight: "bold", marginTop: "1rem" }}>
-                ⚠️ Part of the journey is outside our scope.
-              </div>
-            )}
-
             <p><strong>Total number of stops:</strong> {ruta.total_stops}</p>
             <p><strong>Line changes:</strong> {ruta.total_line_changes}</p>
           </div>
@@ -234,8 +261,6 @@ const HomeScreen = () => {
           minHeight: "570px"
         }}
       >
-
-
         {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -393,7 +418,127 @@ const HomeScreen = () => {
             Loading stations...
           </p>
         )}
-        {ruta && ruta.segments && !ruta.out_of_range && ruta.segments.length > 0 && (
+        {missingStations.map((station, index) => (
+          <Marker
+            key={`missing-${index}`}
+            position={[station.lat, station.lng]}
+            icon={metroIcon}
+          >
+            <Popup
+              eventHandlers={{
+                add: async () => {
+                  const response = await fetch(`${API_URL}/alerts`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ stations: [station.name] }),
+                  });
+                  const data = await response.json();
+                  const alerts = data[station.name] || [];
+
+                  const alertsElement = document.getElementById(`alerts-missing-${index}`);
+                  if (alertsElement) {
+                    alertsElement.innerHTML = alerts.length
+                      ? alerts.map((a) => `🔔 ${a}`).join("<br>")
+                      : "No alerts reported.";
+                  }
+                },
+              }}
+            >
+              <h3>{station.name}</h3>
+              <p>📍 Lat: {station.lat}, Lng: {station.lng}</p>
+              <p>🚇 Line(s): {
+                Array.from(linesByStation[normalize(station.name)] || []).join(", ")
+              }</p>
+              <p style={{ fontStyle: "italic", color: "#888" }}>
+                ⚠️ Station estimated from route (not in base dataset).
+              </p>
+
+              {/* Dynamic alerts section */}
+              <div id={`alerts-missing-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
+                Loading alerts...
+              </div>
+
+              {/* Button to report a problem (shows alert options) */}
+              <button
+                style={{ marginTop: "5px" }}
+                onClick={() =>
+                  setShowPopUpAlert((prev) => ({ ...prev, [`missing-${index}`]: !prev[`missing-${index}`] }))
+                }
+              >
+                🚨 Is there a problem?
+              </button>
+
+              {/* Alert popup shown when user clicks the alert button */}
+              {showPopUpAlert[`missing-${index}`] && (
+                <div style={{ marginTop: "5px" }}>
+                  <p>Select or write an alert:</p>
+
+                  {/* Predefined alert buttons */}
+                  {showPredefinedAlerts.map((alert, i) => (
+                    <button
+                      key={i}
+                      style={{ display: "block", margin: "2px 0", width: "100%" }}
+                      onClick={() => sendDirectAlert(station.name, alert)}
+                    >
+                      {alert}
+                    </button>
+                  ))}
+
+                  {/* Option to report a different issue (custom input) */}
+                  {!newAlerts[`missing-${index}`] && (
+                    <button
+                      style={{ display: "block", margin: "2px 0", width: "100%" }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setnewAlerts((prev) => ({ ...prev, [`missing-${index}`]: "__Typing__" }));
+                      }}
+                    >
+                      Different problem...
+                    </button>
+                  )}
+
+                  {/* Input field for custom alert */}
+                  {newAlerts[`missing-${index}`] === "__Typing__" && (
+                    <>
+                      <input
+                        type="text"
+                        placeholder="Describe the problem..."
+                        value={freeTextAlert[`missing-${index}`] || ""}
+                        onChange={(e) =>
+                          setFreeTextAlert((prev) => ({
+                            ...prev,
+                            [`missing-${index}`]: e.target.value,
+                          }))
+                        }
+                        style={{ width: "90%", marginTop: "5px" }}
+                      />
+                      <button
+                        style={{ marginTop: "3px" }}
+                        onClick={() => {
+                          const text = freeTextAlert[`missing-${index}`];
+                          if (text) {
+                            sendDirectAlert(station.name, text);
+                            setShowPopUpAlert((prev) => ({ ...prev, [`missing-${index}`]: false }));
+                            setFreeTextAlert((prev) => ({ ...prev, [`missing-${index}`]: "" }));
+                            setnewAlerts((prev) => ({ ...prev, [`missing-${index}`]: "" }));
+                          }
+                        }}
+                      >
+                        Send
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Like button */}
+              <LikeButton stationName={station.name} />
+            </Popup>
+          </Marker>
+        ))}
+
+        {ruta && ruta.segments && ruta.segments.length > 0 && (
           ruta.segments.map((segment, i) => {
             console.log("Segment", i, segment);
 
