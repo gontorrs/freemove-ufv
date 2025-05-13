@@ -7,22 +7,6 @@ This document explains how to run the tests for the Madrid Metro Navigation Syst
 - Docker installed and running
 - Python 3.x installed (for local unit testing)
 
-## Test Types
-
-The backend includes two types of tests:
-
-1. **Unit Tests** (`navigation_test.py`) - Tests individual components of the navigation module
-2. **API Tests** (`test_api.py`) - Tests the FastAPI endpoints and integration with the navigation system
-
-## Running Tests Locally
-
-For quick unit testing during development, you can run the navigation unit tests directly:
-
-```bash
-# From the backend directory
-python -m unittest navigation_test.py
-```
-
 ## Running Tests in Docker Container
 
 For complete testing, especially the API tests, you should run tests inside the Docker container:
@@ -31,31 +15,13 @@ For complete testing, especially the API tests, you should run tests inside the 
 
 ```bash
 # From the backend directory
-docker build -t fastapi .
-docker run -d --name fastapi-backend -p 8000:8000 -v .:/code/app fastapi
+docker compose up --build -d
 ```
-
-2. Run the tests inside the container:
+2. If running in WSL or with Docker Desktop for Windows, you might need to use:
 
 ```bash
-# Execute tests inside the running container
-docker exec -it fastapi-backend python -m unittest navigation_test.py
-docker exec -it fastapi-backend python -m unittest test_api.py
-```
-
-3. Alternatively, use the test.sh script with the "tests" parameter:
-
-```bash
-# From the backend directory
-chmod +x test.sh  # Make sure the script is executable
-./test.sh tests   # Runs both test files
-```
-
-4. If running in WSL or with Docker Desktop for Windows, you might need to use:
-
-```bash
-docker exec -it fastapi-backend bash -c "python -m unittest navigation_test.py"
-docker exec -it fastapi-backend bash -c "python -m unittest test_api.py"
+docker exec -it backend_service bash -c "python nav_test.py"
+docker exec -it backend_service bash -c "python test_api.py"
 ```
 
 ## Test Output
