@@ -1,3 +1,6 @@
+/* ==========================================================================
+   GLOBAL BASE STYLES
+   ========================================================================== */
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -13,15 +16,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
 body {
   margin: 0;
   display: flex;
@@ -29,11 +23,23 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-size: inherit;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 h1 {
   font-size: 3.2em;
   line-height: 1.1;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+
+a:hover {
+  color: #535bf2;
 }
 
 button {
@@ -48,34 +54,30 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
+
 button:hover {
   border-color: #646cff;
 }
+
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.app-wrapper {
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
-/* === Colorblind & Accessibility Themes === */
+/* ==========================================================================
+   COLORBLIND & ACCESSIBILITY THEMES
+   ========================================================================== */
 .color-theme-default {
   --bg-color: #ffffff;
   --text-color: #000000;
   --button-bg: #000;
   --button-text: #fff;
-  --sidebar-bg: #333; 
+  --sidebar-bg: #333;
   --accent-color: #007bff;
   --inactive-color: #bbb;
   --toggle-text-color: #000;
@@ -83,10 +85,10 @@ button:focus-visible {
 
 .color-theme-high-contrast {
   --bg-color: #000;
-  --text-color: #fff; 
+  --text-color: #fff;
   --button-bg: #ffff00;
   --button-text: #000;
-  --sidebar-bg: #ffff00; 
+  --sidebar-bg: #ffff00;
   --accent-color: #ffff00;
   --inactive-color: #888888;
   --toggle-text-color: #ffffff;
@@ -97,7 +99,7 @@ button:focus-visible {
   --text-color: #00008b;
   --button-bg: #00838f;
   --button-text: #ffffff;
-  --sidebar-bg: #00838f; 
+  --sidebar-bg: #00838f;
   --accent-color: #00838f;
   --inactive-color: #888;
   --toggle-text-color: #000;
@@ -108,7 +110,7 @@ button:focus-visible {
   --text-color: #073642;
   --button-bg: #00acc1;
   --button-text: #ffffff;
-  --sidebar-bg: #00acc1; 
+  --sidebar-bg: #00acc1;
   --accent-color: #00acc1;
   --inactive-color: #666;
   --toggle-text-color: #000;
@@ -119,18 +121,15 @@ button:focus-visible {
   --text-color: #004d40;
   --button-bg: #ff7043;
   --button-text: #ffffff;
-  --sidebar-bg: #ff7043; 
+  --sidebar-bg: #ff7043;
   --accent-color: #ff7043;
   --inactive-color: #999;
   --toggle-text-color: #000;
 }
 
-
-body, .app-wrapper {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-}
-
+/* ==========================================================================
+   ACCESSIBILITY BUTTONS
+   ========================================================================== */
 .button-accessible {
   background-color: var(--button-bg);
   color: var(--button-text);
@@ -138,11 +137,28 @@ body, .app-wrapper {
   border-radius: 0.5rem;
 }
 
+/* ==========================================================================
+   EMERGENCY CONTACT CARD
+   ========================================================================== */
+.emergency-container {
+  padding: 10px;
+}
 
-/* Emergency Contact Card Styles Adapted for Colorblind Themes */
+.emergency-title {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.emergency-card-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
 .emergency-card {
   background-color: var(--button-bg);
-  color: var(--button-text);  /* Set text color here */
+  color: var(--button-text);
   padding: 15px;
   border-radius: 10px;
   text-align: center;
@@ -156,24 +172,24 @@ body, .app-wrapper {
   outline: 2px solid transparent;
 }
 
-/* 👁️ Hover and Focus Feedback */
 .emergency-card:hover,
 .emergency-card:focus {
   transform: scale(1.03);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
   outline: 3px dashed var(--accent-color);
   outline-offset: 4px;
-  color: var(--button-text); /* ✅ Keep original text color on hover */
+  color: var(--button-text);
 }
 
 .emergency-card h3,
 .emergency-card .relation,
 .emergency-card .phone {
-  color: var(--button-text); /* ✅ Apply to child elements explicitly */
+  color: var(--button-text);
 }
 
-
-/* Sidebar toggle button */
+/* ==========================================================================
+   SIDEBAR COMPONENT
+   ========================================================================== */
 .sidebar-menu-button {
   position: fixed;
   top: 15px;
@@ -185,7 +201,6 @@ body, .app-wrapper {
   color: var(--text-color);
 }
 
-/* Sidebar container */
 .sidebar-container {
   position: fixed;
   top: 0;
@@ -199,25 +214,21 @@ body, .app-wrapper {
   color: var(--button-text);
 }
 
-/* Sidebar open state */
 .sidebar-container.open {
   right: 0;
 }
 
-/* Sidebar title */
 .sidebar-title {
   text-align: center;
   margin-bottom: 20px;
 }
 
-/* Navigation list inside sidebar */
 .sidebar-nav-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-/* Each item link */
 .sidebar-nav-item {
   display: flex;
   align-items: center;
@@ -227,17 +238,13 @@ body, .app-wrapper {
   transition: background 0.3s;
 }
 
-/* Optional hover effect */
 .sidebar-nav-item:hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-
-
-/* ===================== */
-/* ToggleSwitch Styles   */
-/* ===================== */
-
+/* ==========================================================================
+   TOGGLE SWITCH COMPONENT
+   ========================================================================== */
 .toggle-container {
   display: flex;
   flex-direction: column;
@@ -249,10 +256,8 @@ body, .app-wrapper {
   padding: 1em;
   border-radius: 0.75em;
   transition: all 0.3s ease;
-  font-size: inherit; /* ✅ Ensures toggle components scale with app font size */
+  font-size: inherit;
 }
-
-
 
 .toggle-container.disabled {
   opacity: 0.6;
@@ -324,4 +329,3 @@ body, .app-wrapper {
   font-style: italic;
   color: var(--inactive-color);
 }
-
