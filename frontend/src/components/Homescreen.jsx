@@ -468,7 +468,7 @@ const HomeScreen = () => {
                 <p>📍 Lat: {lat}, Lng: {lng}</p>
                 <p>🚇 Line(s): {Array.from(linesByStation[normName] || []).join(", ")}</p>
                 <p style={{ fontStyle: "italic", color: "#888" }}>
-                  ⚠️ Basic info (not in stations.json)
+                  Live updates not available for this station.
                 </p>
 
                 {/* Alertas dinámicas */}
