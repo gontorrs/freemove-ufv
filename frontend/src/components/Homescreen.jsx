@@ -84,20 +84,35 @@ const HomeScreen = () => {
     <div
       style={{
         fontSize: `${fontSize}px`,
-        height: "auto",
-        width: "auto",
+        minHeight: "95vh",
+        width: "100%",
         backgroundColor: "var(--bg-color)",
+        display: "flex",
+        flexDirection: "column",
+        padding: "1rem 0"
       }}
     >
-      {/* Title */}
-      <h1 style={{ color: "var(--text-color)" }}>🏙️ Madrid Metro Map</h1>
+      <h1 style={{
+        fontSize: `${fontSize + 8}px`,
+        fontWeight: "bold",
+        color: "var(--text-color)",
+        marginBottom: "0.5rem",
+      }}>
+        🏙️ Madrid Metro Map
+      </h1>
 
-      {/* Main Map Container */}
       <MapContainer
         center={[40.4283, -3.7070]}
         zoom={14}
-        style={{ height: "85vh", width: "97.5%" }}
+        style={{
+          width: "95%",
+          height: window.innerWidth < 480 ? "48vh" : "60vh",
+          margin: "0 auto",
+          minHeight: "570px"
+        }}
       >
+
+          
         {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
