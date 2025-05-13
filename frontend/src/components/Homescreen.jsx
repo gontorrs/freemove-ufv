@@ -106,43 +106,18 @@ const HomeScreen = () => {
       }}>
         🏙️ Madrid Metro Map
       </h1>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: window.innerWidth < 768 ? "column" : "row",
-          gap: "10px",
-          margin: "0 auto 1rem",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          alignItems: "center",
-          width: "95%",
-        }}
-      >
+      <div className="search-box-container">
         <input
           type="text"
           placeholder="Origen"
           value={origen}
           onChange={(e) => setOrigen(e.target.value)}
-          style={{
-            padding: "10px",
-            fontSize: "1rem",
-            width: window.innerWidth < 768 ? "100%" : "200px",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-          }}
         />
         <input
           type="text"
           placeholder="Destino"
           value={destino}
           onChange={(e) => setDestino(e.target.value)}
-          style={{
-            padding: "10px",
-            fontSize: "1rem",
-            width: window.innerWidth < 768 ? "100%" : "200px",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-          }}
         />
         <button
           onClick={async () => {
@@ -166,15 +141,6 @@ const HomeScreen = () => {
               alert("Error al buscar ruta.");
               console.error(err);
             }
-          }}
-          style={{
-            padding: "10px",
-            fontSize: "1rem",
-            backgroundColor: "#000",
-            color: "#fff",
-            border: "none",
-            borderRadius: "8px",
-            width: window.innerWidth < 768 ? "100%" : "auto",
           }}
         >
           Buscar ruta
