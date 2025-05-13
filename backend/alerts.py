@@ -33,17 +33,16 @@ def add_alert(alert_input: AlertInput):
             "confirmed": True
         }
 
-    # Si es alerta predefinida, se requieren 3 votos
-    alert_votes[station][alert_text] += 1
-
-    if alert_votes[station][alert_text] >= 3 and alert_text not in confirmed_alerts[station]:
+    # Confirmar alerta predefinida directamente con un solo clic
+    if alert_text not in confirmed_alerts[station]:
         confirmed_alerts[station].append(alert_text)
 
     return {
         "success": True,
-        "votes": alert_votes[station][alert_text],
-        "confirmed": alert_text in confirmed_alerts[station]
+        "votes": 1,
+        "confirmed": True
     }
+
 
 
 def get_preset_alerts():

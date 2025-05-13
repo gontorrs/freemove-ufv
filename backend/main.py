@@ -18,7 +18,6 @@ import json
 async def lifespan(app: FastAPI):
     # Get the external API to fetch stations required by zip codes
     print("Starting up...")
-
     # graph = DataManager.build_and_save_graph() # Build the graph and save it to a file to calculate routes over it
     # print(graph)
     # if graph:
