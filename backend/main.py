@@ -145,7 +145,7 @@ def get_stations_and_save(): # 28013 is for testing new stations
     print(f"Getting stations")
     # zip_codes = ["28003", "28007", "28015", "28043"]
     # zip_codes = ["28003", "28043"]
-    zip_codes = ["28003"]
+    zip_codes = ["28003", "28015", "28010", "28006", "28020", "29039", "28036", "28004"]
     # zip_codes = []
     # for i in range(28001, 28089):
     #     zip_codes.append([str(i).zfill(5)])

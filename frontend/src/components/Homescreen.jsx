@@ -109,20 +109,20 @@ const HomeScreen = () => {
       <div className="search-box-container">
         <input
           type="text"
-          placeholder="Origen"
+          placeholder="Origin"
           value={origen}
           onChange={(e) => setOrigen(e.target.value)}
         />
         <input
           type="text"
-          placeholder="Destino"
+          placeholder="Destination"
           value={destino}
           onChange={(e) => setDestino(e.target.value)}
         />
         <button
           onClick={async () => {
             if (!origen || !destino) {
-              alert("Introduce origen y destino.");
+              alert("Introduce origin and destination.");
               return;
             }
             try {
@@ -135,10 +135,10 @@ const HomeScreen = () => {
                 setRuta(null);
               } else {
                 setRuta(data);
-                console.log("✅ Ruta recibida:", data);
+                console.log("✅ Trip Received:", data);
               }
             } catch (err) {
-              alert("Error al buscar ruta.");
+              alert("Error when searching for trip.");
               console.error(err);
             }
           }}
