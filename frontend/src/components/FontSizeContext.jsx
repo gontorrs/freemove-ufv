@@ -20,8 +20,8 @@ export const FontSizeProvider = ({ children }) => {
   }, [fontSize]);
 
   // Functions to increase and decrease font size
-  const increaseFontSize = () => setFontSize((prev) => Math.min(prev + 2, 24));  
-  const decreaseFontSize = () => setFontSize((prev) => Math.max(prev - 2, 12));  
+  const increaseFontSize = () => setFontSize((prev) => Math.min(prev + 2, 28));  
+  const decreaseFontSize = () => setFontSize((prev) => Math.max(prev - 2, 10));  
 
   return (
     <FontSizeContext.Provider value={{ fontSize, increaseFontSize, decreaseFontSize }}>
