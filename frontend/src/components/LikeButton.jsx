@@ -1,36 +1,43 @@
+// Import necessary libraries and components
 import React, { useState, useEffect } from "react";
 
-// Componente genérico de "Like"
+// Generic Like button component for managing station favorites
 const LikeButton = ({ stationName, onToggleFavorite }) => {
   const [isLiked, setIsLiked] = useState(false);
 
+  // On component mount or when stationName changes, check localStorage
   useEffect(() => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
     setIsLiked(storedFavorites.includes(stationName));
   }, [stationName]);
 
+  // Function to handle favorite toggle logic
   const toggleFavorite = () => {
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
     let updatedFavorites;
 
     if (isLiked) {
-      // Quitar de favoritos
+      // If already liked, remove from favorites
       updatedFavorites = storedFavorites.filter((nm) => nm !== stationName);
     } else {
-      // Añadir a favoritos
+      // If not liked, add to favorite
       updatedFavorites = [...storedFavorites, stationName];
     }
 
+    // Update localStorage with the new list of favorites
     localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
+
+    // Update local state
     setIsLiked(!isLiked);
 
-    // Si desde el padre se pasa onToggleFavorite, actualizamos su estado
+    // If a callback was passed from the parent, call it with the updated list
     if (onToggleFavorite) {
       onToggleFavorite(updatedFavorites);
     }
   };
 
   return (
+    // Render heart icon depending on favorite state
     <span
       style={{
         cursor: "pointer",

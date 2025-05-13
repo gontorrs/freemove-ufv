@@ -1,3 +1,6 @@
+/* ==========================================================================
+   GLOBAL BASE STYLES
+   ========================================================================== */
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -13,15 +16,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
 body {
   margin: 0;
   display: flex;
@@ -29,12 +23,21 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-size: inherit;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 h1 {
   font-size: 3.2em;
   line-height: 1.1;
 }
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+
 
 button {
   border-radius: 8px;
@@ -48,34 +51,30 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
+
 button:hover {
   border-color: #646cff;
 }
+
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.app-wrapper {
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
-/* === Colorblind & Accessibility Themes === */
+/* ==========================================================================
+   COLORBLIND & ACCESSIBILITY THEMES
+   ========================================================================== */
 .color-theme-default {
   --bg-color: #ffffff;
   --text-color: #000000;
   --button-bg: #000;
   --button-text: #fff;
-  --sidebar-bg: #333; 
+  --sidebar-bg: #333;
   --accent-color: #007bff;
   --inactive-color: #bbb;
   --toggle-text-color: #000;
@@ -83,10 +82,10 @@ button:focus-visible {
 
 .color-theme-high-contrast {
   --bg-color: #000;
-  --text-color: #fff; 
+  --text-color: #fff;
   --button-bg: #ffff00;
   --button-text: #000;
-  --sidebar-bg: #ffff00; 
+  --sidebar-bg: #ffff00;
   --accent-color: #ffff00;
   --inactive-color: #888888;
   --toggle-text-color: #ffffff;
@@ -97,7 +96,7 @@ button:focus-visible {
   --text-color: #00008b;
   --button-bg: #00838f;
   --button-text: #ffffff;
-  --sidebar-bg: #00838f; 
+  --sidebar-bg: #00838f;
   --accent-color: #00838f;
   --inactive-color: #888;
   --toggle-text-color: #000;
@@ -108,7 +107,7 @@ button:focus-visible {
   --text-color: #073642;
   --button-bg: #00acc1;
   --button-text: #ffffff;
-  --sidebar-bg: #00acc1; 
+  --sidebar-bg: #00acc1;
   --accent-color: #00acc1;
   --inactive-color: #666;
   --toggle-text-color: #000;
@@ -119,18 +118,15 @@ button:focus-visible {
   --text-color: #004d40;
   --button-bg: #ff7043;
   --button-text: #ffffff;
-  --sidebar-bg: #ff7043; 
+  --sidebar-bg: #ff7043;
   --accent-color: #ff7043;
   --inactive-color: #999;
   --toggle-text-color: #000;
 }
 
-
-body, .app-wrapper {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-}
-
+/* ==========================================================================
+   ACCESSIBILITY BUTTONS
+   ========================================================================== */
 .button-accessible {
   background-color: var(--button-bg);
   color: var(--button-text);
@@ -138,8 +134,25 @@ body, .app-wrapper {
   border-radius: 0.5rem;
 }
 
+/* ==========================================================================
+   EMERGENCY CONTACT CARD
+   ========================================================================== */
+.emergency-container {
+  padding: 10px;
+}
 
-/* Emergency Contact Card Styles Adapted for Colorblind Themes */
+.emergency-title {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.emergency-card-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
 .emergency-card {
   background-color: var(--button-bg);
   color: var(--button-text);
@@ -151,17 +164,168 @@ body, .app-wrapper {
   margin: 10px;
   text-decoration: none;
   display: block;
-  transition: transform 0.2s ease-in-out;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, outline 0.2s ease-in-out;
+  cursor: pointer;
+  outline: 2px solid transparent;
+}
+
+.emergency-card:hover,
+.emergency-card:focus {
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  outline: 3px dashed var(--accent-color);
+  outline-offset: 4px;
+  color: var(--button-text);
+}
+
+.emergency-card h3,
+.emergency-card .relation,
+.emergency-card .phone {
+  color: var(--button-text);
+}
+
+/* ==========================================================================
+   SIDEBAR COMPONENT
+   ========================================================================== */
+.sidebar-menu-button {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  color: var(--text-color);
+}
+
+.sidebar-container {
+  position: fixed;
+  top: 0;
+  right: -250px;
+  width: 250px;
+  height: 100vh;
+  padding-top: 20px;
+  transition: right 0.3s ease;
+  z-index: 999;
+  background-color: var(--sidebar-bg);
+  color: var(--button-text);
+}
+
+.sidebar-container.open {
+  right: 0;
+}
+
+.sidebar-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.sidebar-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--button-text);
+  padding: 15px 20px;
+  transition: background 0.3s;
+}
+
+.sidebar-nav-item:hover {
+  background-color: rgba(0, 0, 0, 0.1);  /* darker overlay */
+  color: inherit;
+}
+
+/* ==========================================================================
+   TOGGLE SWITCH COMPONENT
+   ========================================================================== */
+.toggle-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5em;
+  margin-bottom: 1em;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  padding: 1em;
+  border-radius: 0.75em;
+  transition: all 0.3s ease;
+  font-size: inherit;
+}
+
+.toggle-container.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1em;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.toggle-label {
+  font-size: 1em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
   cursor: pointer;
 }
 
-.emergency-card .relation {
-  font-size: 16px;
+.toggle-track {
+  width: 3.75em;
+  height: 1.75em;
+  border-radius: 1em;
+  background-color: var(--inactive-color);
+  position: relative;
+  transition: background-color 0.3s ease;
+  border: 1px solid var(--inactive-color);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.1);
 }
 
-.emergency-card .phone {
-  font-size: 18px;
+.toggle-track.on {
+  background-color: var(--accent-color);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 0.2em;
+  left: 0.25em;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+  transition: left 0.3s ease;
+}
+
+.toggle-track.on .toggle-thumb {
+  left: 2.2em;
+}
+
+.toggle-state {
+  font-size: 0.9em;
   font-weight: bold;
+  color: var(--toggle-text-color);
+  min-width: 2em;
+}
+
+.toggle-message {
+  font-size: 0.9em;
+  font-style: italic;
+  color: var(--inactive-color);
 }
 .search-box-container {
   display: flex;

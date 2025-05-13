@@ -1,16 +1,20 @@
+// Import necessary libraries and components
 import { useEffect, useState } from 'react';
 import React from "react";
 import { useFontSize } from "./FontSizeContext.jsx";
 
 const Profile = () => {
+  // Get font size state and handlers from context
   const { fontSize, increaseFontSize, decreaseFontSize } = useFontSize();
 
+  // Function to apply selected color theme
   const handleThemeChange = (theme) => {
     document.body.className = '';
     document.body.classList.add(`color-theme-${theme}`);
     localStorage.setItem('colorTheme', theme);
   };
 
+  // Function to apply selected color theme
   useEffect(() => {
     const savedTheme = localStorage.getItem('colorTheme') || 'default';
     document.body.className = '';
@@ -26,9 +30,12 @@ const Profile = () => {
         padding: '1rem',
       }}
     >
+      {/* Title */}
       <h1 style={{ fontSize: `${fontSize + 8}px`, fontWeight: "bold" }}>
         <span role="img" aria-label="profile">🧑‍💼</span> Profile Page
       </h1>
+      
+      {/* Font size controls */}
       <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
         Select the prefered font size.
       </p>
@@ -36,6 +43,8 @@ const Profile = () => {
         <button className="themed-button" onClick={increaseFontSize}>Increase Font Size</button>
         <button className="themed-button" onClick={decreaseFontSize}>Decrease Font Size</button>
       </div>
+
+      {/* Theme selector */}
       <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
         Select the prefered color theme.
       </p>

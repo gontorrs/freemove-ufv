@@ -144,11 +144,8 @@ def get_stations_and_save(): # 28013 is for testing new stations
     """Get all stations and save them to stations.json file """
     print(f"Getting stations")
     # zip_codes = ["28003", "28007", "28015", "28043"]
-    # zip_codes = ["28003", "28043"]
     zip_codes = ["28003"]
-    # zip_codes = []
-    # for i in range(28001, 28089):
-    #     zip_codes.append([str(i).zfill(5)])
+    # zip_codes = ["28003", "28015", "28010", "28006", "28020", "29039", "28036", "28004"]
     print(f"Fetching stops for zip code: {zip_codes}")
 
     data = get_uniqueStops_zipcode(zip_codes)
@@ -259,6 +256,20 @@ def get_route(start_station: str, end_station: str):
     if "error" in route:
         raise HTTPException(status_code=404, detail=route["error"])
     
+    try:
+        with open("stations.json", "r", encoding="utf-8") as f:
+            available_stations = json.load(f)
+        available_station_names = set(normalize(name) for name in available_stations.keys())
+
+        missing_stations = [station for station in route["path"] if normalize(station) not in available_station_names]
+
+        route["out_of_range"] = bool(missing_stations)
+        route["missing_stations"] = missing_stations
+    except Exception as e:
+        print(f"⚠️ Error al validar estaciones fuera de rango: {e}")
+        route["out_of_range"] = False
+        route["missing_stations"] = []
+
     print(f"Found route with {route['total_stops']} stops and {route['total_line_changes']} line changes")
     return route
 
