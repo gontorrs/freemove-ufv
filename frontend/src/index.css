@@ -327,3 +327,42 @@ button:focus-visible {
   font-style: italic;
   color: var(--inactive-color);
 }
+.search-box-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 2rem auto;
+  flex-wrap: wrap;
+  width: 95%;
+  max-width: 600px;
+}
+
+.search-box-container input,
+.search-box-container button {
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.search-box-container button {
+  background-color: #000;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+/* MOBILE: apila los elementos verticalmente */
+@media (max-width: 768px) {
+  .search-box-container {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .search-box-container input,
+  .search-box-container button {
+    width: 100%;
+  }
+}

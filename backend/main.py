@@ -13,6 +13,7 @@ from alerts import add_alert, AlertInput
 from alerts import get_preset_alerts
 import json
 from navigation import find_route, normalize
+from fastapi.responses import JSONResponse
 
 # Startup and shutdown events
 @asynccontextmanager
@@ -64,6 +65,13 @@ def get_all_stations():
     return {
         "stations": DataManager.get_stations_for_api(stations)
     }
+
+@app.get("/allstations")
+def get_all_stations_coord():
+    """Get all stations in the system"""
+    with open("station_coordinates.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return JSONResponse(content=data)
 
 @app.get("/station/{station_name}")
 def get_station_details(station_name: str):
