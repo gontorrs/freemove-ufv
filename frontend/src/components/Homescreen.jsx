@@ -106,20 +106,43 @@ const HomeScreen = () => {
       }}>
         🏙️ Madrid Metro Map
       </h1>
-      <div style={{ display: "flex", gap: "10px", margin: "0 auto 1rem", flexWrap: "wrap", justifyContent: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: window.innerWidth < 768 ? "column" : "row",
+          gap: "10px",
+          margin: "0 auto 1rem",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          alignItems: "center",
+          width: "95%",
+        }}
+      >
         <input
           type="text"
           placeholder="Origen"
           value={origen}
           onChange={(e) => setOrigen(e.target.value)}
-          style={{ padding: "5px", fontSize: "1rem" }}
+          style={{
+            padding: "10px",
+            fontSize: "1rem",
+            width: window.innerWidth < 768 ? "100%" : "200px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+          }}
         />
         <input
           type="text"
           placeholder="Destino"
           value={destino}
           onChange={(e) => setDestino(e.target.value)}
-          style={{ padding: "5px", fontSize: "1rem" }}
+          style={{
+            padding: "10px",
+            fontSize: "1rem",
+            width: window.innerWidth < 768 ? "100%" : "200px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+          }}
         />
         <button
           onClick={async () => {
@@ -128,7 +151,9 @@ const HomeScreen = () => {
               return;
             }
             try {
-              const res = await fetch(`${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`);
+              const res = await fetch(
+                `${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`
+              );
               const data = await res.json();
               if (data.detail) {
                 alert(data.detail);
@@ -142,45 +167,72 @@ const HomeScreen = () => {
               console.error(err);
             }
           }}
-          style={{ padding: "5px 10px", fontSize: "1rem" }}
+          style={{
+            padding: "10px",
+            fontSize: "1rem",
+            backgroundColor: "#000",
+            color: "#fff",
+            border: "none",
+            borderRadius: "8px",
+            width: window.innerWidth < 768 ? "100%" : "auto",
+          }}
         >
           Buscar ruta
         </button>
       </div>
+
       {ruta && ruta.segments && (
-        <div style={{ marginTop: "1.5rem", padding: "1rem", border: "1px solid #ccc", borderRadius: "8px", background: "#fff", maxWidth: "600px", margin: "1rem auto" }}>
-          <h2 style={{ textAlign: "center" }}>📋 Detalles del trayecto</h2>
-          {ruta.segments.map((segment, i) => (
-            <div key={i} style={{ marginBottom: "1rem" }}>
-              <h3 style={{ color: segment.line_color }}>🚇 Línea {segment.line}</h3>
-              <ul style={{ listStyleType: "none", paddingLeft: 0 }}>
-                {segment.stations.map((station, j) => {
-                  let symbol = "🟢 Parada";
-                  if (j === 0 && i === 0) symbol = "🔵 Origen";
-                  else if (j === segment.stations.length - 1 && i === ruta.segments.length - 1) symbol = "🔴 Destino";
-                  else if (j === 0 || j === segment.stations.length - 1) symbol = "🔄 Transbordo";
+        <div
+          style={{
+            width: "95%",
+            margin: "0 auto 1rem",
+            padding: "1rem",
+            border: "1px solid #ccc",
+            borderRadius: "12px",
+            backgroundColor: "#fff",
+            display: "flex",
+            flexDirection: window.innerWidth < 768 ? "column" : "row",
+            gap: "1.5rem",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            boxShadow: "0px 2px 10px rgba(0,0,0,0.1)",
+            fontSize: window.innerWidth < 480 ? "0.9rem" : "1rem"
+          }}
+        >
 
-                  return (
-                    <li key={j} style={{ margin: "4px 0" }}>
-                      {symbol} <strong>{station}</strong>
-                    </li>
-                  );
-                })}
-              </ul>
+          <div style={{ flex: "1 1 250px", minWidth: "200px" }}>
+            <h2 style={{ margin: 0 }}>📋 Detalles del trayecto</h2>
+            <p><strong>Total de paradas:</strong> {ruta.total_stops}</p>
+            <p><strong>Cambios de línea:</strong> {ruta.total_line_changes}</p>
+          </div>
 
-              {i < ruta.segments.length - 1 && (
-                <div style={{ textAlign: "center", margin: "1rem 0", fontStyle: "italic" }}>
-                  ⬇️ Transbordo a línea {ruta.segments[i + 1].line}
-                </div>
-              )}
-            </div>
-          ))}
+          <div style={{ flex: "3 1 500px" }}>
+            {ruta.segments.map((segment, i) => (
+              <div key={i} style={{ marginBottom: "1rem" }}>
+                <h3 style={{ color: segment.line_color, margin: "0.5rem 0" }}>🚇 Línea {segment.line}</h3>
+                <ul style={{ listStyleType: "none", paddingLeft: 0, margin: 0 }}>
+                  {segment.stations.map((station, j) => {
+                    let symbol = "🟢 Parada";
+                    if (j === 0 && i === 0) symbol = "🔵 Origen";
+                    else if (j === segment.stations.length - 1 && i === ruta.segments.length - 1) symbol = "🔴 Destino";
+                    else if (j === 0 || j === segment.stations.length - 1) symbol = "🔄 Transbordo";
 
-          <hr />
-          <p><strong>Total de paradas:</strong> {ruta.total_stops}</p>
-          <p><strong>Cambios de línea:</strong> {ruta.total_line_changes}</p>
+                    return (
+                      <li key={j} style={{ display: "inline-block", marginRight: "1rem" }}>
+                        {symbol} <strong>{station}</strong>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {i < ruta.segments.length - 1 && (
+                  <p style={{ fontStyle: "italic" }}>⬇️ Transbordo a línea {ruta.segments[i + 1].line}</p>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
+
       <MapContainer
         center={[40.4283, -3.7070]}
         zoom={14}
