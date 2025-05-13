@@ -1,3 +1,4 @@
+// Import necessary libraries and components
 import { createContext, useState, useContext, useEffect } from "react";
 
 // Create the Font Size Context
