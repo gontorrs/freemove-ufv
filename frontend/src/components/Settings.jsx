@@ -1,43 +1,30 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+// Import necessary libraries and components
+import React, { useState } from "react";
 import ToggleSwitch from "./ToggleSwitch";
 import { useFontSize } from "./FontSizeContext.jsx";
 import Tutorial from "./Tutorial.jsx";
+import "../index.css"; // Make sure this is where your styles live
 
+// Settings screen component
 const Settings = ({ tutorialStep, onTutorialNext }) => {
+  // Access current font size from global context
   const { fontSize } = useFontSize();
+
+  // Local state to manage selected transport modes
   const [transportModes, setTransportModes] = useState({
     bus: false,
     metro: true,
   });
-  // const [tutorialStep, setTutorialStep] = useState(() => {
-  //   const tutorialCompleted = localStorage.getItem("tutorialCompleted");
-  //   return tutorialCompleted ? 0 : 6; // Si está completado, no mostrar el tutorial
-  // });
 
-  // const handleTutorialClick = () => {
-  //   setTutorialStep((prevStep) => {
-  //     if (prevStep === 7) {
-  //       return 0;
-  //     }
-  //     return prevStep + 1;
-  //   });
-  // }
-
-  // useEffect(() => {
-  //   if (tutorialStep > 0) {
-  //     document.addEventListener("click", handleTutorialClick);
-  //   }
-  //   return () => {
-  //     document.removeEventListener("click", handleTutorialClick);
-  //   };
-  // }, [tutorialStep]);
   return (
-    <div style={{ padding: "10px" }}>
-      <h2 style={styles.title}>⚙️ Settings</h2>
+    // Main container for settings
+    <div className="settings-container">
+      <h2 className="settings-title">⚙️ Settings</h2>
 
-      <h3 style={styles.subtitle}>Preferred Mode of Transport</h3>
+      {/* Section: transport preference */}
+      <h3 className="settings-subtitle">Preferred Mode of Transport</h3>
 
+      {/* Bus toggle - disabled for now, shown as "coming soon" */}
       <ToggleSwitch 
         label="Bus" 
         checked={transportModes.bus} 
@@ -46,43 +33,14 @@ const Settings = ({ tutorialStep, onTutorialNext }) => {
         message="Coming in future updates"
       />
 
-      
+      {/* Metro toggle - enabled by default */}
       <ToggleSwitch 
         label="Metro" 
         checked={transportModes.metro} 
         onChange={() => setTransportModes(prev => ({ ...prev, metro: !prev.metro }))} 
       />
-
     </div>
   );
-};
-
-
-// Estilos en línea para la página de Settings
-const styles = {
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    height: "100vh",
-    background: "#181818",
-    color: "var(--text-color)",
-    paddingTop: "20px",
-  },
-  title: {
-    fontSize: "1.5em", 
-    marginBottom: "20px",
-  },
-  subtitle: {
-    fontSize: "1.2em", 
-    marginBottom: "10px",
-  },
-  backLink: {
-    textDecoration: "none",
-    fontSize: "1.2em", 
-    color: "var(--text-color)",
-    marginTop: "20px",
-  },
 };
 
 export default Settings;
