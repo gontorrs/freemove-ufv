@@ -16,8 +16,8 @@ const Tutorial = ({ step, onNext }) => {
   const positions = [ // defines the positions of the tutorial messages
     { top: "150px", left: "50%", transform: "translateX(-50%)" },  
     { top: "150px", left: "50%", transform: "translateX(-50%)" }, 
-    { top: "20px", left: "90%", transform: "translateX(-50%)" }, 
-    { top: "130px", left: "60%", transform: "translateX(-50%)" },
+    { top: "20px", left: "70%", transform: "translateX(-50%)" }, 
+    { top: "130px", left: "50%", transform: "translateX(-50%)" },
     { top: "150px", left: "50%", transform: "translateX(-50%)" },
     { top: "300px", left: "50%", transform: "translateX(-50%)" },
     { top: "300px", left: "50%", transform: "translateX(-50%)" },
@@ -40,7 +40,7 @@ return (
         width: "100vw",
         height: "100vh",
         zIndex: 9998,
-        backgroundColor: "rgba(0, 0, 0, 0)", // transparente
+        backgroundColor: "rgba(0, 0, 0, 0.6)", // un poco opaco el fondo
         pointerEvents: "auto",
       }}
       onClick={(e) => e.stopPropagation()} // evita clics fuera
@@ -55,16 +55,24 @@ return (
         left: positions[step - 1].left,
         transform: positions[step - 1].transform,
         opacity: 1,
+        top: positions[step - 1].top,
+        left: positions[step - 1].left,
+        maxWidth: "100vw",
+        overflowWrap: "break-word",
         pointerEvents: "auto", // este sí recibe clics
       }}
     >
       <div
         style={{
           backgroundColor: "white",
-          padding: "10px",
+          padding: "1rem",
           borderRadius: "5px",
           border: "2px solid black",
           boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
+          maxWidth: "90vw",      // se adapta al ancho del dispositivo
+          width: "400px",         // ancho preferido en escritorio
+          boxSizing: "border-box",
+          fontSize: "clamp(14px, 2vw, 18px)", // escalado de texto
         }}
       >
         <p style={{ color: "black", whiteSpace: "pre-line" }}>
