@@ -16,6 +16,63 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
+// HomeScreen.jsx  (añade arriba, junto a useState/useEffect)
+const normalize = t =>
+  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+
+const useMergedStations = () => {
+  const [stations, setStations] = useState([]);
+  const [loadingStations, setLoadingStations] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        /* ① catálogo “rico” */
+        const richRes = await fetch(`${API_URL}/stations`);
+        const richJson = await richRes.json();
+        const richMap = new Map(
+          (richJson.stations || []).map(s => [normalize(s.name), s])
+        );
+
+        /* ② catálogo completo */
+        const allRes = await fetch(`${API_URL}/allstations`);
+        const allJson = await allRes.json();   // { name: [lat, lng] }
+
+        /* ③ fusión */
+        const merged = Object.entries(allJson).map(([name, coordsArray]) => {
+          // ⇢ coordsArray siempre = [lat, lng]
+          const [lat, lng] = coordsArray;
+
+          const key = normalize(name);
+          const rich = richMap.get(key);
+
+          return {
+            name,
+            coordinates: [lat, lng],
+            lines: rich?.lines?.length ? rich.lines : [],
+            accessibility: rich?.accessibility ?? 0,
+            times: rich?.times ?? [],
+            hasRichData: !!rich,
+          };
+        });
+
+        // filtra entradas sin coordenadas válidas
+        setStations(
+          merged.filter(st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1]))
+        );
+      } catch (err) {
+        console.error("Error merging stations:", err);
+      } finally {
+        setLoadingStations(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  return { stations, loadingStations };
+};
+
 const HomeScreen = () => {
   // Context for font size
   const { fontSize } = useFontSize();
@@ -24,51 +81,30 @@ const HomeScreen = () => {
   const [origen, setOrigen] = useState("");
   const [destino, setDestino] = useState("");
   const [ruta, setRuta] = useState(null);
-
-
-  const [metroStations, setMetroStations] = useState([]);
   const [newAlerts, setnewAlerts] = useState({});
   const [showPopUpAlert, setShowPopUpAlert] = useState({});
   const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);
   const [freeTextAlert, setFreeTextAlert] = useState({});
   const [loading, setLoading] = useState(false);
-  const normalize = (text) =>
-    text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
-  const knownStationNames = new Set(metroStations.map(st => normalize(st.name)));
-  const missingStations = ruta?.coordinates
-    ? Object.entries(ruta.coordinates)
-      .filter(([name]) => !knownStationNames.has(normalize(name)))
-      .map(([name, coords]) => ({
-        name,
-        lat: coords.lat,
-        lng: coords.lng
-      }))
-    : [];
-  const linesByStation = {};
-  ruta?.segments?.forEach(segment => {
-    segment.stations.forEach(stationName => {
-      const normName = normalize(stationName);
-      if (!linesByStation[normName]) linesByStation[normName] = new Set();
-      linesByStation[normName].add(segment.line);
-    });
-  });
+  // HomeScreen.jsx  (sustituye los dos useState y el primer useEffect)
+  const { stations: metroStations, loadingStations } = useMergedStations();
 
+  const [linesByStation, setLinesByStation] = useState({});
 
-
-
-  // Fetch metro stations from API
   useEffect(() => {
-    fetch(`${API_URL}/stations`)
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.stations) {
-          setMetroStations(data.stations);
-          localStorage.setItem("allStations", JSON.stringify(data.stations));
-          console.log("📍 Stations loaded:", data.stations);
-        }
-      })
-      .catch((error) => console.error("Error fetching stations:", error));
-  }, []);
+    if (!loadingStations) {
+      const tmp = {};
+      metroStations.forEach(st => {
+        st.lines.forEach(l => {
+          const key = normalize(st.name);
+          if (!tmp[key]) tmp[key] = new Set();
+          tmp[key].add(l.name ?? l);        // si línea es string u obj.
+        });
+      });
+      setLinesByStation(tmp);
+    }
+  }, [loadingStations, metroStations]);
+
 
   // Fetch predefined alerts from API
   useEffect(() => {
@@ -267,21 +303,149 @@ const HomeScreen = () => {
           attribution="&copy; OpenStreetMap contributors"
         />
 
-        {/* Map markers for each metro station */}
-        {metroStations.length > 0 ? (
-          metroStations.map((station, index) => (
+        {!loadingStations && metroStations.map((station, index) => {
+          const [lat, lng] = station.coordinates;          // coords siempre iguales
+          const normName = normalize(station.name);
+
+          /* ====================== 1) MARCADOR CON INFO ENRIQUECIDA ====================== */
+          if (station.hasRichData) {
+            return (
+              <Marker
+                key={index}
+                position={[lat, lng]}
+                icon={metroIcon}
+              >
+                <Popup
+                  eventHandlers={{
+                    add: async () => {
+                      const response = await fetch(`${API_URL}/alerts`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ stations: [station.name] }),
+                      });
+                      const data = await response.json();
+                      const alerts = data[station.name] || [];
+                      const element = document.getElementById(`alerts-${index}`);
+                      if (element) {
+                        element.innerHTML = alerts.length
+                          ? alerts.map(a => `🔔 ${a}`).join("<br>")
+                          : "No alerts reported.";
+                      }
+                    },
+                  }}
+                >
+                  {/* ---------- POPUP ENRIQUECIDO ---------- */}
+                  <h3>{station.name}</h3>
+                  <p>📍 Lat: {lat}, Lng: {lng}</p>
+                  <p>🚇 Line(s): {station.lines.map(l => l.name ?? l).join(", ")}</p>
+
+                  {/* Alertas dinámicas */}
+                  <div id={`alerts-${index}`} style={{ marginTop: 5, fontWeight: "bold" }}>
+                    Loading alerts...
+                  </div>
+
+                  {/* Botón de reporte */}
+                  <button
+                    style={{ marginTop: 5 }}
+                    onClick={() => setShowPopUpAlert(p => ({ ...p, [index]: !p[index] }))}
+                  >
+                    🚨 Is there a problem?
+                  </button>
+
+                  {/* Popup de envío de alerta */}
+                  {showPopUpAlert[index] && (
+                    <div style={{ marginTop: 5 }}>
+                      <p>Select or write an alert:</p>
+
+                      {showPredefinedAlerts.map((alert, i) => (
+                        <button
+                          key={i}
+                          style={{ display: "block", margin: "2px 0", width: "100%" }}
+                          onClick={() => sendDirectAlert(station.name, alert)}
+                        >
+                          {alert}
+                        </button>
+                      ))}
+
+                      {!newAlerts[index] && (
+                        <button
+                          style={{ display: "block", margin: "2px 0", width: "100%" }}
+                          onClick={e => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            setnewAlerts(p => ({ ...p, [index]: "__Typing__" }));
+                          }}
+                        >
+                          Different problem...
+                        </button>
+                      )}
+
+                      {newAlerts[index] === "__Typing__" && (
+                        <>
+                          <input
+                            type="text"
+                            placeholder="Describe the problem..."
+                            value={freeTextAlert[index] || ""}
+                            onChange={e =>
+                              setFreeTextAlert(p => ({ ...p, [index]: e.target.value }))
+                            }
+                            style={{ width: "90%", marginTop: 5 }}
+                          />
+                          <button
+                            style={{ marginTop: 3 }}
+                            onClick={() => {
+                              const text = freeTextAlert[index];
+                              if (text) {
+                                sendDirectAlert(station.name, text);
+                                setShowPopUpAlert(p => ({ ...p, [index]: false }));
+                                setFreeTextAlert(p => ({ ...p, [index]: "" }));
+                                setnewAlerts(p => ({ ...p, [index]: "" }));
+                              }
+                            }}
+                          >
+                            Send
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Favoritos */}
+                  <LikeButton stationName={station.name} />
+
+                  {/* Próximos trenes */}
+                  <div>
+                    <strong>⏱️ Next trains:</strong>
+                    {station.times && station.times.length ? (
+                      <ul>
+                        {station.times.slice(0, 3).map((t, i) => (
+                          <li key={i}>
+                            {t.line} ➡️ {t.destination} –{" "}
+                            {new Date(t.time).toLocaleTimeString("es-ES", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>Without real time information.</p>
+                    )}
+                  </div>
+                </Popup>
+              </Marker>
+            );
+          }
+
+          /* ====================== 2) MARCADOR BÁSICO (SOLO lines.json) ====================== */
+          return (
             <Marker
-              key={index}
-              position={[
-                station.coordinates[0],
-                station.coordinates[1],
-              ]}
+              key={`basic-${index}`}
+              position={[lat, lng]}
               icon={metroIcon}
             >
-              {/* Popup for each station */}
               <Popup
                 eventHandlers={{
-                  // When popup is added, fetch current alerts for the station
                   add: async () => {
                     const response = await fetch(`${API_URL}/alerts`, {
                       method: "POST",
@@ -290,45 +454,43 @@ const HomeScreen = () => {
                     });
                     const data = await response.json();
                     const alerts = data[station.name] || [];
-
-                    // Update the popup with the alerts
-                    const alertsElement = document.getElementById(`alerts-${index}`);
-                    if (alertsElement) {
-                      alertsElement.innerHTML = alerts.length
-                        ? alerts.map((a) => `🔔 ${a}`).join("<br>")
+                    const element = document.getElementById(`alerts-basic-${index}`);
+                    if (element) {
+                      element.innerHTML = alerts.length
+                        ? alerts.map(a => `🔔 ${a}`).join("<br>")
                         : "No alerts reported.";
                     }
                   },
                 }}
               >
-                {/* Static station info */}
+                {/* ---------- POPUP BÁSICO ---------- */}
                 <h3>{station.name}</h3>
-                <p>
-                  📍 Lat: {station.coordinates[0]}, Lng: {station.coordinates[1]}
+                <p>📍 Lat: {lat}, Lng: {lng}</p>
+                <p>🚇 Line(s): {Array.from(linesByStation[normName] || []).join(", ")}</p>
+                <p style={{ fontStyle: "italic", color: "#888" }}>
+                  ⚠️ Basic info (not in stations.json)
                 </p>
-                <p>🚇 Line(s): {station.lines.join(", ")}</p>
 
-                {/* Dynamic alerts section */}
-                <div id={`alerts-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
+                {/* Alertas dinámicas */}
+                <div id={`alerts-basic-${index}`} style={{ marginTop: 5, fontWeight: "bold" }}>
                   Loading alerts...
                 </div>
 
-                {/* Button to report a problem (shows alert options) */}
+                {/* Botón de reporte */}
                 <button
-                  style={{ marginTop: "5px" }}
+                  style={{ marginTop: 5 }}
                   onClick={() =>
-                    setShowPopUpAlert((prev) => ({ ...prev, [index]: !prev[index] }))
+                    setShowPopUpAlert(p => ({ ...p, [`basic-${index}`]: !p[`basic-${index}`] }))
                   }
                 >
                   🚨 Is there a problem?
                 </button>
 
-                {/* Alert popup shown when user clicks the alert button */}
-                {showPopUpAlert[index] && (
-                  <div style={{ marginTop: "5px" }}>
+                {/* Popup de envío de alerta */}
+                {showPopUpAlert[`basic-${index}`] && (
+                  <div style={{ marginTop: 5 }}>
                     <p>Select or write an alert:</p>
 
-                    {/* Predefined alert buttons */}
                     {showPredefinedAlerts.map((alert, i) => (
                       <button
                         key={i}
@@ -339,44 +501,42 @@ const HomeScreen = () => {
                       </button>
                     ))}
 
-                    {/* Option to report a different issue (custom input) */}
-                    {!newAlerts[index] && (
+                    {!newAlerts[`basic-${index}`] && (
                       <button
                         style={{ display: "block", margin: "2px 0", width: "100%" }}
-                        onClick={(e) => {
+                        onClick={e => {
                           e.stopPropagation();
                           e.preventDefault();
-                          setnewAlerts((prev) => ({ ...prev, [index]: "__Typing__" }));
+                          setnewAlerts(p => ({ ...p, [`basic-${index}`]: "__Typing__" }));
                         }}
                       >
                         Different problem...
                       </button>
                     )}
 
-                    {/* Input field for custom alert */}
-                    {newAlerts[index] === "__Typing__" && (
+                    {newAlerts[`basic-${index}`] === "__Typing__" && (
                       <>
                         <input
                           type="text"
                           placeholder="Describe the problem..."
-                          value={freeTextAlert[index] || ""}
-                          onChange={(e) =>
-                            setFreeTextAlert((prev) => ({
-                              ...prev,
-                              [index]: e.target.value,
+                          value={freeTextAlert[`basic-${index}`] || ""}
+                          onChange={e =>
+                            setFreeTextAlert(p => ({
+                              ...p,
+                              [`basic-${index}`]: e.target.value,
                             }))
                           }
-                          style={{ width: "90%", marginTop: "5px" }}
+                          style={{ width: "90%", marginTop: 5 }}
                         />
                         <button
-                          style={{ marginTop: "3px" }}
+                          style={{ marginTop: 3 }}
                           onClick={() => {
-                            const text = freeTextAlert[index];
+                            const text = freeTextAlert[`basic-${index}`];
                             if (text) {
                               sendDirectAlert(station.name, text);
-                              setShowPopUpAlert((prev) => ({ ...prev, [index]: false }));
-                              setFreeTextAlert((prev) => ({ ...prev, [index]: "" }));
-                              setnewAlerts((prev) => ({ ...prev, [index]: "" }));
+                              setShowPopUpAlert(p => ({ ...p, [`basic-${index}`]: false }));
+                              setFreeTextAlert(p => ({ ...p, [`basic-${index}`]: "" }));
+                              setnewAlerts(p => ({ ...p, [`basic-${index}`]: "" }));
                             }
                           }}
                         >
@@ -387,156 +547,13 @@ const HomeScreen = () => {
                   </div>
                 )}
 
-                {/* Like button to favorite the station */}
+                {/* Favoritos */}
                 <LikeButton stationName={station.name} />
-
-                {/* Upcoming train times (limited to 3) */}
-                <div>
-                  <strong>⏱️ Next trains:</strong>
-                  {station.times && station.times.length > 0 ? (
-                    <ul>
-                      {station.times.slice(0, 3).map((time, idx) => (
-                        <li key={idx}>
-                          {time.line} ➡️ {time.destination} –{" "}
-                          {new Date(time.time).toLocaleTimeString("es-ES", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>Without real time information.</p>
-                  )}
-                </div>
               </Popup>
             </Marker>
-          ))
-        ) : (
-          // Loading message while stations are being fetched
-          <p style={{ color: "var(--text-color)", textAlign: "center" }}>
-            Loading stations...
-          </p>
-        )}
-        {missingStations.map((station, index) => (
-          <Marker
-            key={`missing-${index}`}
-            position={[station.lat, station.lng]}
-            icon={metroIcon}
-          >
-            <Popup
-              eventHandlers={{
-                add: async () => {
-                  const response = await fetch(`${API_URL}/alerts`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ stations: [station.name] }),
-                  });
-                  const data = await response.json();
-                  const alerts = data[station.name] || [];
+          );
+        })}
 
-                  const alertsElement = document.getElementById(`alerts-missing-${index}`);
-                  if (alertsElement) {
-                    alertsElement.innerHTML = alerts.length
-                      ? alerts.map((a) => `🔔 ${a}`).join("<br>")
-                      : "No alerts reported.";
-                  }
-                },
-              }}
-            >
-              <h3>{station.name}</h3>
-              <p>📍 Lat: {station.lat}, Lng: {station.lng}</p>
-              <p>🚇 Line(s): {
-                Array.from(linesByStation[normalize(station.name)] || []).join(", ")
-              }</p>
-              <p style={{ fontStyle: "italic", color: "#888" }}>
-                ⚠️ Station estimated from route (not in base dataset).
-              </p>
-
-              {/* Dynamic alerts section */}
-              <div id={`alerts-missing-${index}`} style={{ marginTop: "5px", fontWeight: "bold" }}>
-                Loading alerts...
-              </div>
-
-              {/* Button to report a problem (shows alert options) */}
-              <button
-                style={{ marginTop: "5px" }}
-                onClick={() =>
-                  setShowPopUpAlert((prev) => ({ ...prev, [`missing-${index}`]: !prev[`missing-${index}`] }))
-                }
-              >
-                🚨 Is there a problem?
-              </button>
-
-              {/* Alert popup shown when user clicks the alert button */}
-              {showPopUpAlert[`missing-${index}`] && (
-                <div style={{ marginTop: "5px" }}>
-                  <p>Select or write an alert:</p>
-
-                  {/* Predefined alert buttons */}
-                  {showPredefinedAlerts.map((alert, i) => (
-                    <button
-                      key={i}
-                      style={{ display: "block", margin: "2px 0", width: "100%" }}
-                      onClick={() => sendDirectAlert(station.name, alert)}
-                    >
-                      {alert}
-                    </button>
-                  ))}
-
-                  {/* Option to report a different issue (custom input) */}
-                  {!newAlerts[`missing-${index}`] && (
-                    <button
-                      style={{ display: "block", margin: "2px 0", width: "100%" }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        setnewAlerts((prev) => ({ ...prev, [`missing-${index}`]: "__Typing__" }));
-                      }}
-                    >
-                      Different problem...
-                    </button>
-                  )}
-
-                  {/* Input field for custom alert */}
-                  {newAlerts[`missing-${index}`] === "__Typing__" && (
-                    <>
-                      <input
-                        type="text"
-                        placeholder="Describe the problem..."
-                        value={freeTextAlert[`missing-${index}`] || ""}
-                        onChange={(e) =>
-                          setFreeTextAlert((prev) => ({
-                            ...prev,
-                            [`missing-${index}`]: e.target.value,
-                          }))
-                        }
-                        style={{ width: "90%", marginTop: "5px" }}
-                      />
-                      <button
-                        style={{ marginTop: "3px" }}
-                        onClick={() => {
-                          const text = freeTextAlert[`missing-${index}`];
-                          if (text) {
-                            sendDirectAlert(station.name, text);
-                            setShowPopUpAlert((prev) => ({ ...prev, [`missing-${index}`]: false }));
-                            setFreeTextAlert((prev) => ({ ...prev, [`missing-${index}`]: "" }));
-                            setnewAlerts((prev) => ({ ...prev, [`missing-${index}`]: "" }));
-                          }
-                        }}
-                      >
-                        Send
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {/* Like button */}
-              <LikeButton stationName={station.name} />
-            </Popup>
-          </Marker>
-        ))}
 
         {ruta && ruta.segments && ruta.segments.length > 0 && (
           ruta.segments.map((segment, i) => {

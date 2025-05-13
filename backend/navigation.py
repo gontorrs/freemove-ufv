@@ -6,11 +6,22 @@ import requests
 import time
 import os
 import unicodedata
+from functools import lru_cache
 
 def normalize(text):
     text = unicodedata.normalize('NFD', text)
     text = ''.join(c for c in text if unicodedata.category(c) != 'Mn')
     return text.upper()
+
+def get_normalized_lookup():
+    """
+    Devuelve un dict { 'BAMBU': 'Bambú', ... } para todas las estaciones
+    """
+    lookup = {}
+    for line in load_lines_data():
+        for s in line.get("stations", []):
+            lookup[normalize(s)] = s
+    return lookup
 
 def load_lines_data():
     try:
@@ -334,23 +345,18 @@ def find_route(start_station: str, end_station: str, stations: Dict[str, Station
     """
     # Build the graph of the metro network with coordinates
     graph, station_coords = build_graph_from_lines_json()
-    
-    # Check if stations exist in the graph
+    lookup = get_normalized_lookup()
+
+    start_station = lookup.get(normalize(start_station), start_station)
+    end_station   = lookup.get(normalize(end_station),   end_station)
+
     if start_station not in graph:
-        return {
-            "error": f"Start station '{start_station}' not found in the metro network.",
-            "path": [],
-            "total_stops": 0,
-            "segments": []
-        }
+        return {"error": f"Start station '{start_station}' not found in the metro network.",
+                "path": [], "total_stops": 0, "segments": []}
 
     if end_station not in graph:
-        return {
-            "error": f"Destination station '{end_station}' not found in the metro network.",
-            "path": [],
-            "total_stops": 0,
-            "segments": []
-        }
+        return {"error": f"Destination station '{end_station}' not found in the metro network.",
+                "path": [], "total_stops": 0, "segments": []}
     
     # Run Dijkstra's algorithm
     path, total_distance, _ = dijkstra(graph, start_station, end_station)
