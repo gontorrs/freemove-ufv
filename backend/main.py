@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request, HTTPException, Depends, status
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import uvicorn
 from utils import DataManager
@@ -16,7 +17,7 @@ from navigation import find_route, normalize
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from passlib.context import CryptContext
 from os import getenv
 from datetime import datetime, timedelta
@@ -82,6 +83,20 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
+
+# Font size models
+class FontSizeUpdate(BaseModel):
+    font_size: int
+
+class FontSizeResponse(BaseModel):
+    font_size: int
+
+# Color preference models
+class ColorPreferenceUpdate(BaseModel):
+    colorblind_type: str
+
+class ColorPreferenceResponse(BaseModel):
+    colorblind_type: Optional[str] = None
 
 # Database dependency
 def get_db():
@@ -301,6 +316,64 @@ def update_user_preferences(
             "transportation_mode": current_user.transportation_mode
         }
     }
+
+# Add these imports if not already present
+from pydantic import BaseModel, EmailStr, Field
+from typing import Optional
+
+# Font size models
+class FontSizeUpdate(BaseModel):
+    font_size: int
+
+class FontSizeResponse(BaseModel):
+    font_size: int
+
+# Color preference models
+class ColorPreferenceUpdate(BaseModel):
+    colorblind_type: str
+
+class ColorPreferenceResponse(BaseModel):
+    colorblind_type: Optional[str] = None
+
+# 1. Endpoint to save font size to database
+@app.put("/users/preferences/font-size", response_model=FontSizeResponse)
+def update_font_size(
+    font_size_data: FontSizeUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update only the font size preference for the current user"""
+    current_user.font_size = font_size_data.font_size
+    db.commit()
+    db.refresh(current_user)
+    
+    return {"font_size": current_user.font_size}
+
+# 2. Endpoint to retrieve font size from database
+@app.get("/users/preferences/font-size", response_model=FontSizeResponse)
+def get_font_size(current_user: User = Depends(get_current_user)):
+    """Get the font size preference for the current user"""
+    return {"font_size": current_user.font_size or 14}  # Default to 14 if not set
+
+# 3. Endpoint to store color preference in database
+@app.put("/users/preferences/color", response_model=ColorPreferenceResponse)
+def update_color_preference(
+    color_data: ColorPreferenceUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update only the color preference (colorblind type) for the current user"""
+    current_user.colorblind_type = color_data.colorblind_type
+    db.commit()
+    db.refresh(current_user)
+    
+    return {"colorblind_type": current_user.colorblind_type}
+
+# 4. Endpoint to load the color preference from database
+@app.get("/users/preferences/color", response_model=ColorPreferenceResponse)
+def get_color_preference(current_user: User = Depends(get_current_user)):
+    """Get the color preference (colorblind type) for the current user"""
+    return {"colorblind_type": current_user.colorblind_type}
 
 @app.get("/")
 def root():
