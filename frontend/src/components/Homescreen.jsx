@@ -16,7 +16,6 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-// HomeScreen.jsx  (añade arriba, junto a useState/useEffect)
 const normalize = t =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 
@@ -34,7 +33,7 @@ const useMergedStations = () => {
         );
 
         const allRes = await fetch(`${API_URL}/allstations`);
-        const allJson = await allRes.json(); // { name: [lat, lng] }
+        const allJson = await allRes.json();
 
         const linesRes = await fetch(`${API_URL}/linesJSON`);
         const linesJson = await linesRes.json();
@@ -48,8 +47,6 @@ const useMergedStations = () => {
           });
         });
 
-
-        // ⑤ fusión
         const merged = Object.entries(allJson).map(([name, coordsArray]) => {
           const [lat, lng] = coordsArray;
           const key = normalize(name);
@@ -102,7 +99,6 @@ const HomeScreen = () => {
   const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);
   const [freeTextAlert, setFreeTextAlert] = useState({});
   const [loading, setLoading] = useState(false);
-  // HomeScreen.jsx  (sustituye los dos useState y el primer useEffect)
   const { stations: metroStations, loadingStations } = useMergedStations();
 
   const [linesByStation, setLinesByStation] = useState({});
@@ -114,7 +110,7 @@ const HomeScreen = () => {
         st.lines.forEach(l => {
           const key = normalize(st.name);
           if (!tmp[key]) tmp[key] = new Set();
-          tmp[key].add(l.name ?? l);        // si línea es string u obj.
+          tmp[key].add(l.name ?? l);
         });
       });
       setLinesByStation(tmp);
