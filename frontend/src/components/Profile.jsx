@@ -2,10 +2,21 @@
 import { useEffect, useState } from 'react';
 import React from "react";
 import { useFontSize } from "./FontSizeContext.jsx";
+import { Link, useNavigate } from "react-router-dom";
 
 const Profile = () => {
+  const navigate = useNavigate();
   // Get font size state and handlers from context
   const { fontSize, increaseFontSize, decreaseFontSize } = useFontSize();
+
+  // Authentication state
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  // Check if user is authenticated
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsAuthenticated(!!token);
+  }, []);
 
   // Function to apply selected color theme
   const handleThemeChange = (theme) => {
@@ -21,6 +32,14 @@ const Profile = () => {
     document.body.classList.add(`color-theme-${savedTheme}`);
   }, []);
 
+  const handleLogin = () => {
+    navigate('/login');
+  };
+
+  const handleRegister = () => {
+    navigate('/register');
+  };
+
   return (
     <div
       style={{
@@ -30,23 +49,52 @@ const Profile = () => {
         padding: '1rem',
       }}
     >
-      {/* Title */}
       <h1 style={{ fontSize: `${fontSize + 8}px`, fontWeight: "bold" }}>
-        <span role="img" aria-label="profile">🧑‍💼</span> Profile Page
-      </h1>
-      
+        <span role="img" aria-label="profile">🔎</span> Accessibility
+      </h1>      {/* Show login prompt for non-authenticated users */}      {!isAuthenticated && (
+        <div style={{
+          marginBottom: "1.5rem",
+          border: '2px solid var(--text-color)',
+          borderRadius: '0.5rem',
+          padding: '1rem'
+        }}>
+          <p style={{ fontSize: `${fontSize}px`, fontWeight: "bold", marginBottom: '0.5rem', color: 'var(--text-color)' }}>
+            ⚠️You're currently using the app as a guest. Some features like favorites and alerts require an account.
+          </p>
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <button className="button-accessible" onClick={handleLogin}>
+              Login
+            </button>
+
+            <button className="button-accessible" onClick={handleRegister}>
+              Create Account
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Font size controls */}
+      <h2 style={{ fontSize: `${fontSize + 4}px`, fontWeight: "bold", marginBottom: '1rem' }}>
+        Text Size
+      </h2>
       <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
-        Select the prefered font size.
+        Adjust the text size for better readability.
       </p>
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
-        <button className="themed-button" onClick={increaseFontSize}>Increase Font Size</button>
-        <button className="themed-button" onClick={decreaseFontSize}>Decrease Font Size</button>
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '2rem' }}>
+        <button className="button-accessible" onClick={increaseFontSize}>
+          Increase Text Size
+        </button>
+        <button className="button-accessible" onClick={decreaseFontSize}>
+          Decrease Text Size
+        </button>
       </div>
 
       {/* Theme selector */}
+      <h2 style={{ fontSize: `${fontSize + 4}px`, fontWeight: "bold", marginBottom: '1rem' }}>
+        Color Theme
+      </h2>
       <p style={{ fontSize: `${fontSize}px`, marginBottom: '1rem' }}>
-        Select the prefered color theme.
+        Choose a color theme that works best for your needs.
       </p>
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
         <button onClick={() => handleThemeChange('default')} className="button-accessible">Default</button>
@@ -55,6 +103,7 @@ const Profile = () => {
         <button onClick={() => handleThemeChange('deuteranopia')} className="button-accessible">Deuteranopia</button>
         <button onClick={() => handleThemeChange('tritanopia')} className="button-accessible">Tritanopia</button>
       </div>
+
     </div>
   );
 };
