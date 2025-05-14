@@ -236,7 +236,7 @@ const HomeScreen = () => {
       {ruta && ruta.segments && (
         <div
           style={{
-            width: "95%",
+            width: "92%",
             margin: "0 auto 1rem",
             padding: "1rem",
             border: "1px solid #ccc",
