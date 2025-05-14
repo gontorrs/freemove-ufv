@@ -344,6 +344,13 @@ def get_station_details(station_name: str):
         "times": getattr(station, "times", [])
     }
 
+@app.get("/linesJSON")
+def get_all_line_JSON():
+    """Return the original lines.json content as-is"""
+    with open("lines.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return JSONResponse(content=data)
+
 @app.get("/lines")
 def get_all_lines():
     """Get list of all metro lines"""
