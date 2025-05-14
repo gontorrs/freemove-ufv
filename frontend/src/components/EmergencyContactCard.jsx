@@ -1,18 +1,32 @@
-import React from "react";
+import React, { useState } from "react";
 import "../index.css";
 
 const EmergencyContactCard = ({ contact, onRemove }) => {
+  // Only show remove button on hover
+  const [isHovered, setIsHovered] = useState(false);
+  
+  // Check if this is a valid contact card
+  const isValidCard = contact && contact.id && contact.name;
+
   return (
-    <div className="emergency-card">
-      <a href={`tel:${contact.phone}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-        <h3>{contact.name}</h3>
-        <p className="relation">{contact.relation}</p>
-        <p className="phone">{contact.phone}</p>
+    <div 
+      className="emergency-card"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{ position: "relative" }}
+    >
+      <a href={`tel:${contact?.phone}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+        <h3>{contact?.name}</h3>
+        <p className="relation">{contact?.relation}</p>
+        <p className="phone">{contact?.phone}</p>
       </a>
-      {contact && contact.name && (
+      
+      {/* Only show remove button when card is valid, and only when hovered */}
+      {isValidCard && isHovered && (
         <button
           onClick={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             onRemove();
           }}
           style={{
