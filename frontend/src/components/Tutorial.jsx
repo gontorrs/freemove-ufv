@@ -29,73 +29,71 @@ const Tutorial = ({ step, onNext }) => {
 
   if (step === 0) return null;
 
-return (
-  <>
-    {/* Overlay que bloquea la interacción */}
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        zIndex: 9998,
-        backgroundColor: "rgba(0, 0, 0, 0.6)", // un poco opaco el fondo
-        pointerEvents: "auto",
-      }}
-      onClick={(e) => e.stopPropagation()} // evita clics fuera
-    />
-
-    {/* Cuadro del tutorial */}
-    <div
-      style={{
-        position: "absolute",
-        zIndex: 9999,
-        top: positions[step - 1].top,
-        left: positions[step - 1].left,
-        transform: positions[step - 1].transform,
-        opacity: 1,
-        top: positions[step - 1].top,
-        left: positions[step - 1].left,
-        maxWidth: "100vw",
-        overflowWrap: "break-word",
-        pointerEvents: "auto", // este sí recibe clics
-      }}
-    >
+  return (
+    <>
+      {/* Overlay que bloquea la interacción */}
       <div
         style={{
-          backgroundColor: "white",
-          padding: "1rem",
-          borderRadius: "5px",
-          border: "2px solid black",
-          boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
-          maxWidth: "90vw",      // se adapta al ancho del dispositivo
-          width: "400px",         // ancho preferido en escritorio
-          boxSizing: "border-box",
-          fontSize: "clamp(14px, 2vw, 18px)", // escalado de texto
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100vw",
+          height: "100vh",
+          zIndex: 9998,
+          backgroundColor: "rgba(0, 0, 0, 0.6)", // un poco opaco el fondo
+          pointerEvents: "auto",
+        }}
+        onClick={(e) => e.stopPropagation()} // evita clics fuera
+      />
+
+      {/* Cuadro del tutorial */}
+      <div
+        style={{
+          position: "absolute",
+          zIndex: 9999,
+          top: positions[step - 1].top,
+          left: positions[step - 1].left,
+          transform: positions[step - 1].transform,
+          opacity: 1,
+          maxWidth: "100vw",
+          overflowWrap: "break-word",
+          pointerEvents: "auto", // este sí recibe clics
         }}
       >
-        <p style={{ color: "black", whiteSpace: "pre-line" }}>
-          {messages[step - 1]}
-        </p>
-        <button
-          onClick={onNext}
+        <div
           style={{
-            marginTop: "10px",
-            padding: "6px 12px",
-            backgroundColor: "#000",
-            color: "white",
-            border: "none",
-            borderRadius: "4px",
-            cursor: "pointer",
+            backgroundColor: "white",
+            padding: "1rem",
+            borderRadius: "5px",
+            border: "2px solid black",
+            boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
+            maxWidth: "90vw",      // se adapta al ancho del dispositivo
+            width: "400px",         // ancho preferido en escritorio
+            boxSizing: "border-box",
+            fontSize: "clamp(14px, 2vw, 18px)", // escalado de texto
           }}
         >
-          Okay
-        </button>
+          <p style={{ color: "black", whiteSpace: "pre-line" }}>
+            {messages[step - 1]}
+          </p>
+          <button
+            onClick={onNext}
+            style={{
+              marginTop: "10px",
+              padding: "6px 12px",
+              backgroundColor: "#000",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Okay
+          </button>
+        </div>
       </div>
-    </div>
-  </>
-);
+    </>
+  );
 }
 
 export default Tutorial;
