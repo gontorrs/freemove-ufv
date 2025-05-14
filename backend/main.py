@@ -99,6 +99,14 @@ class ColorPreferenceUpdate(BaseModel):
 class ColorPreferenceResponse(BaseModel):
     colorblind_type: Optional[str] = None
 
+# Create SQLAlchemy model for favorite stations - add with other models
+class FavoriteStation(Base):
+    __tablename__ = "favourite_stations"
+    
+    favourite_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    stop_name = Column(String, nullable=False)
+
 # Database dependency
 def get_db():
     db = SessionLocal()
@@ -336,45 +344,77 @@ class ColorPreferenceUpdate(BaseModel):
 class ColorPreferenceResponse(BaseModel):
     colorblind_type: Optional[str] = None
 
-# 1. Endpoint to save font size to database
-@app.put("/users/preferences/font-size", response_model=FontSizeResponse)
-def update_font_size(
-    font_size_data: FontSizeUpdate,
+# Favorite station models
+class FavoriteStationAdd(BaseModel):
+    station_name: str
+
+class FavoriteStationResponse(BaseModel):
+    favourite_id: int
+    station_name: str
+
+# 1. Endpoint to add a station to favorites
+@app.post("/users/favorites", response_model=FavoriteStationResponse)
+def add_favorite_station(
+    station_data: FavoriteStationAdd,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Update only the font size preference for the current user"""
-    current_user.font_size = font_size_data.font_size
-    db.commit()
-    db.refresh(current_user)
+    """Add a station to the user's favorites"""
+    # First check if this station is already a favorite
+    existing_favorite = db.query(FavoriteStation).filter(
+        FavoriteStation.user_id == current_user.user_id,
+        FavoriteStation.stop_name == station_data.station_name
+    ).first()
     
-    return {"font_size": current_user.font_size}
+    if existing_favorite:
+        # Already a favorite, return existing record
+        return {"favourite_id": existing_favorite.favourite_id, "station_name": existing_favorite.stop_name}
+        
+    # Add new favorite
+    new_favorite = FavoriteStation(
+        user_id=current_user.user_id,
+        stop_name=station_data.station_name
+    )
+    
+    db.add(new_favorite)
+    db.commit()
+    db.refresh(new_favorite)
+    
+    return {"favourite_id": new_favorite.favourite_id, "station_name": new_favorite.stop_name}
 
-# 2. Endpoint to retrieve font size from database
-@app.get("/users/preferences/font-size", response_model=FontSizeResponse)
-def get_font_size(current_user: User = Depends(get_current_user)):
-    """Get the font size preference for the current user"""
-    return {"font_size": current_user.font_size or 14}  # Default to 14 if not set
-
-# 3. Endpoint to store color preference in database
-@app.put("/users/preferences/color", response_model=ColorPreferenceResponse)
-def update_color_preference(
-    color_data: ColorPreferenceUpdate,
+# 2. Endpoint to remove a station from favorites
+@app.delete("/users/favorites/{station_name}")
+def remove_favorite_station(
+    station_name: str,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Update only the color preference (colorblind type) for the current user"""
-    current_user.colorblind_type = color_data.colorblind_type
-    db.commit()
-    db.refresh(current_user)
+    """Remove a station from the user's favorites"""
+    favorite = db.query(FavoriteStation).filter(
+        FavoriteStation.user_id == current_user.user_id,
+        FavoriteStation.stop_name == station_name
+    ).first()
     
-    return {"colorblind_type": current_user.colorblind_type}
+    if not favorite:
+        raise HTTPException(status_code=404, detail="Station not found in favorites")
+    
+    db.delete(favorite)
+    db.commit()
+        
+    return {"message": f"Station {station_name} removed from favorites"}
 
-# 4. Endpoint to load the color preference from database
-@app.get("/users/preferences/color", response_model=ColorPreferenceResponse)
-def get_color_preference(current_user: User = Depends(get_current_user)):
-    """Get the color preference (colorblind type) for the current user"""
-    return {"colorblind_type": current_user.colorblind_type}
+# 3. Endpoint to get all favorite stations
+@app.get("/users/favorites")
+def get_user_favorites(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get all favorite stations for the current user"""
+    favorites = db.query(FavoriteStation).filter(
+        FavoriteStation.user_id == current_user.user_id
+    ).all()
+    
+    return {"favorites": [fav.stop_name for fav in favorites]}
 
 @app.get("/")
 def root():
