@@ -135,6 +135,15 @@ class EmergencyContactResponse(BaseModel):
     relation: str
     phone: str
 
+# Create SQLAlchemy model for favorite stations - add with other models
+class FavoriteStation(Base):
+    __tablename__ = "favourite_stations"
+    
+    favourite_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    stop_name = Column(String, nullable=False)
+
+
 # Database dependency
 def get_db():
     db = SessionLocal()
