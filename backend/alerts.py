@@ -45,5 +45,12 @@ def add_alert(alert_input: AlertInput):
 
 
 
+def remove_alerts(station: str):
+    station = station.capitalize()
+    if station in confirmed_alerts:
+        confirmed_alerts[station].clear()
+        return {"success": True}
+    return {"success": False}
+
 def get_preset_alerts():
     return PRESET_ALERTS

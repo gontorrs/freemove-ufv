@@ -151,7 +151,10 @@ const Register = () => {
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
+                backgroundColor: "var(--input-bg)",
+                color: "var(--text-color)",
                 fontSize: `${fontSize}px`,
+                outline: "none",
               }}
             />
           </div>
@@ -179,7 +182,10 @@ const Register = () => {
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
+                backgroundColor: "var(--input-bg)",
+                color: "var(--text-color)",
                 fontSize: `${fontSize}px`,
+                outline: "none",
               }}
             />
           </div>
@@ -207,7 +213,10 @@ const Register = () => {
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
+                backgroundColor: "var(--input-bg)",
+                color: "var(--text-color)",
                 fontSize: `${fontSize}px`,
+                outline: "none",
               }}
             />
           </div>
@@ -233,7 +242,10 @@ const Register = () => {
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
+                backgroundColor: "var(--input-bg)",
+                color: "var(--text-color)",
                 fontSize: `${fontSize}px`,
+                outline: "none",
               }}
             >
               <option value="default">Default</option>
@@ -244,51 +256,20 @@ const Register = () => {
             </select>
           </div>
 
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              htmlFor="transportation_mode"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontSize: `${fontSize}px`,
-              }}
-            >
-              Preferred Transportation
-            </label>
-            <select
-              id="transportation_mode"
-              name="transportation_mode"
-              value={formData.transportation_mode}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                borderRadius: "0.375rem",
-                border: "1px solid #CCC",
-                fontSize: `${fontSize}px`,
-              }}
-            >
-              <option value="metro">Metro</option>
-              <option value="bus">Bus</option>
-              <option value="all">All</option>
-            </select>
-          </div>
-
           <button
             type="submit"
-            disabled={isLoading}
-            style={{
-              width: "100%",
-              padding: "0.75rem",
-              borderRadius: "0.375rem",
-              border: "none",
-              backgroundColor: "var(--button-bg)",
-              color: "var(--button-text)",
-              fontSize: `${fontSize}px`,
-              fontWeight: "500",
-              cursor: isLoading ? "not-allowed" : "pointer",
-              opacity: isLoading ? "0.7" : "1",
-            }}
+            disabled={isLoading}              style={{
+                width: "100%",
+                padding: "0.75rem 1.25rem",
+                borderRadius: "0.5rem",
+                border: "none",
+                backgroundColor: "var(--button-bg)",
+                color: "var(--button-text)",
+                fontSize: `${fontSize}px`,
+                fontWeight: "500",
+                cursor: isLoading ? "not-allowed" : "pointer",
+                opacity: isLoading ? "0.7" : "1",
+              }}
           >
             {isLoading ? "Creating Account..." : "Register"}
           </button>

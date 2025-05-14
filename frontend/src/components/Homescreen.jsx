@@ -6,7 +6,7 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
-import { Link } from "react-router-dom";import { Polyline } from "react-leaflet";
+import { Link } from "react-router-dom";
 import { useTransport } from "./TransportContext";
 import { Polyline } from "react-leaflet";
 
@@ -18,7 +18,6 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-// HomeScreen.jsx  (añade arriba, junto a useState/useEffect)
 const normalize = t =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 
@@ -29,34 +28,46 @@ const useMergedStations = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // ① catálogo “rico”
         const richRes = await fetch(`${API_URL}/stations`);
         const richJson = await richRes.json();
         const richMap = new Map(
           (richJson.stations || []).map(s => [normalize(s.name), s])
         );
 
-        // ② catálogo completo
         const allRes = await fetch(`${API_URL}/allstations`);
-        const allJson = await allRes.json(); // { name: [lat, lng] }
+        const allJson = await allRes.json();
 
-        // ③ fusión
+        const linesRes = await fetch(`${API_URL}/linesJSON`);
+        const linesJson = await linesRes.json();
+
+        const linesIndex = {};
+        linesJson.forEach(line => {
+          line.stations.forEach(station => {
+            const key = normalize(station);
+            if (!linesIndex[key]) linesIndex[key] = [];
+            linesIndex[key].push({ name: line.name, color: line.color });
+          });
+        });
+
         const merged = Object.entries(allJson).map(([name, coordsArray]) => {
           const [lat, lng] = coordsArray;
           const key = normalize(name);
           const rich = richMap.get(key);
 
+          const lines = rich?.lines?.length
+            ? rich.lines
+            : linesIndex[key] || [];
+
           return {
             name,
             coordinates: [lat, lng],
-            lines: rich?.lines?.length ? rich.lines : [],
+            lines,
             accessibility: rich?.accessibility ?? 0,
             times: rich?.times ?? [],
             hasRichData: !!rich,
           };
         });
 
-        // filtra entradas sin coordenadas válidas
         const finalStations = merged.filter(
           st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1])
         );
@@ -77,11 +88,10 @@ const useMergedStations = () => {
   return { stations, loadingStations };
 };
 
-
 const HomeScreen = () => {
   // Context for font size
   const { fontSize } = useFontSize();
-  
+
   // Authentication state
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -92,10 +102,11 @@ const HomeScreen = () => {
   const [origen, setOrigen] = useState("");
   const [destino, setDestino] = useState("");
   const [ruta, setRuta] = useState(null);
+  const [routeStations, setRouteStations] = useState(new Set());
   const [newAlerts, setnewAlerts] = useState({});
   const [showPopUpAlert, setShowPopUpAlert] = useState({});
-  const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);
-  const [freeTextAlert, setFreeTextAlert] = useState({});
+  const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);  const [freeTextAlert, setFreeTextAlert] = useState({});
+  const [stationAlerts, setStationAlerts] = useState({});
 
   // Check if user is authenticated
   useEffect(() => {
@@ -103,7 +114,6 @@ const HomeScreen = () => {
     setIsAuthenticated(!!token);
   }, []);
   const [loading, setLoading] = useState(false);
-  // HomeScreen.jsx  (sustituye los dos useState y el primer useEffect)
   const { stations: metroStations, loadingStations } = useMergedStations();
 
   const [linesByStation, setLinesByStation] = useState({});
@@ -115,7 +125,7 @@ const HomeScreen = () => {
         st.lines.forEach(l => {
           const key = normalize(st.name);
           if (!tmp[key]) tmp[key] = new Set();
-          tmp[key].add(l.name ?? l);        // si línea es string u obj.
+          tmp[key].add(l.name ?? l);
         });
       });
       setLinesByStation(tmp);
@@ -129,9 +139,8 @@ const HomeScreen = () => {
       .then((res) => res.json())
       .then((data) => setPredefinedAlerts(data));
   }, []);
-
   // Function to send predefined alert to the backend
-  const sendDirectAlert = async (stationName, alertText) => {
+  const sendDirectAlert = async (stationName, alertText, index) => {
     if (!isAuthenticated) {
       // If not authenticated, prompt to log in
       if (window.confirm("You need to login to report alerts. Would you like to login now?")) {
@@ -139,15 +148,43 @@ const HomeScreen = () => {
       }
       return;
     }
-    
+
     const res = await fetch(`${API_URL}/alerts/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ station: stationName, alert: alertText }),
-    });
-
+    });    
     const data = await res.json();
-    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With your report you are helping other users.");
+    if (data.success) {
+      const response = await fetch(`${API_URL}/alerts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stations: [stationName] }),
+      });
+      const alertsData = await response.json();
+      const alerts = alertsData[stationName] || [];
+      
+      // Update both basic and enriched elements
+      const enrichedElement = document.getElementById(`alerts-${index}`);
+      const basicElement = document.getElementById(`alerts-basic-${index}`);
+      
+      const alertHtml = alerts.length > 0
+        ? alerts.map(a => `🔔 ${a}`).join("<br>")
+        : "No alerts reported.";
+
+      if (enrichedElement) {
+        enrichedElement.innerHTML = alertHtml;
+      }
+      if (basicElement) {
+        basicElement.innerHTML = alertHtml;
+      }
+
+      setStationAlerts(prev => ({
+        ...prev,
+        [stationName]: true
+      }));
+      alert("Alert confirmed!");
+    }
   };
 
   // Function to send custom alert after pressing the button
@@ -159,7 +196,7 @@ const HomeScreen = () => {
       }
       return;
     }
-    
+
     const textAlert = newAlerts[index];
     if (!textAlert) return;
 
@@ -167,10 +204,25 @@ const HomeScreen = () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ station: stationName, alert: textAlert }),
-    });
-
-    const data = await res.json();
-    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With your report you are helping other users.");
+    });    const data = await res.json();
+    if (data.success) {
+      const element = document.getElementById(`alerts-${index}`);
+      if (element) {
+        const response = await fetch(`${API_URL}/alerts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stations: [stationName] }),
+        });
+        const alertsData = await response.json();
+        const alerts = alertsData[stationName] || [];
+        element.innerHTML = alerts.map(a => `🔔 ${a}`).join("<br>");
+        setStationAlerts(prev => ({
+          ...prev,
+          [stationName]: true
+        }));
+      }
+      alert("Alert confirmed!");
+    }
 
     // Reset the alert input popup
     setShowPopUpAlert((prev) => ({ ...prev, [index]: false }));
@@ -204,22 +256,30 @@ const HomeScreen = () => {
           </p>
         )}
       </h1>
-      
+
       {/* Auth status banner */}
-      {!isAuthenticated && (
-        <div style={{
-          backgroundColor: "var(--primary-color)",
-          color: "#fff",
-          padding: "0.5rem 1rem",
-          marginBottom: "1rem",
-          borderRadius: "0.5rem",
-          textAlign: "center",
-          width: "90%",
-          margin: "0 auto 1rem auto"
-        }}>
-          <p>👋 Welcome to FreeMove! <Link to="/login" style={{ color: "#fff", fontWeight: "bold", textDecoration: "underline" }}>Login</Link> or <Link to="/register" style={{ color: "#fff", fontWeight: "bold", textDecoration: "underline" }}>Register</Link> to save favorites and report issues.</p>
-        </div>
-      )}
+      <div style={{
+        color: "var(--text-color)",
+        padding: "0.5rem 1rem",
+        marginBottom: "1rem",
+        borderRadius: "0.5rem",
+        textAlign: "center",
+        width: "90%",
+        margin: "0 auto 1rem auto"
+      }}>
+        <p>
+          👋 Welcome to FreeMove!{" "}
+          <Link to="/login" style={{ color: "var(--accent-color)", fontWeight: "bold", textDecoration: "underline" }}>
+            Login
+          </Link>{" "}
+          or{" "}
+          <Link to="/register" style={{ color: "var(--accent-color)", fontWeight: "bold", textDecoration: "underline" }}>
+            Register
+          </Link>{" "}
+          to save favorites and report issues.
+        </p>
+      </div>
+
       <div className="search-box-container">
         <input
           type="text"
@@ -248,12 +308,18 @@ const HomeScreen = () => {
               const res = await fetch(
                 `${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`
               );
-              const data = await res.json();
-              if (data.detail) {
+              const data = await res.json();              if (data.detail) {
                 alert(data.detail);
                 setRuta(null);
+                setRouteStations(new Set());
               } else {
                 setRuta(data);
+                // Collect all stations in the route
+                const stationsInRoute = new Set();
+                data.segments.forEach(segment => {
+                  segment.stations.forEach(station => stationsInRoute.add(station));
+                });
+                setRouteStations(stationsInRoute);
                 console.log("✅ Trip Received:", data);
               }
             } catch (err) {
@@ -279,7 +345,7 @@ const HomeScreen = () => {
       {ruta && ruta.segments && (
         <div
           style={{
-            width: "95%",
+            width: "92%",
             margin: "0 auto 1rem",
             padding: "1rem",
             border: "1px solid #ccc",
@@ -360,9 +426,11 @@ const HomeScreen = () => {
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
-        />
-
-        {!loadingStations && transportModes.metro && metroStations.map((station, index) => {
+        />        {!loadingStations && transportModes.metro && metroStations.map((station, index) => {
+          // Only show station if there's no route, or if it's part of the route
+          if (ruta && !routeStations.has(station.name)) {
+            return null;
+          }
           const [lat, lng] = station.coordinates;          // coords siempre iguales
           const normName = normalize(station.name);
 
@@ -381,14 +449,17 @@ const HomeScreen = () => {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ stations: [station.name] }),
-                      });
-                      const data = await response.json();
+                      });                      const data = await response.json();
                       const alerts = data[station.name] || [];
                       const element = document.getElementById(`alerts-${index}`);
                       if (element) {
-                        element.innerHTML = alerts.length
+                        element.innerHTML = alerts.length > 0
                           ? alerts.map(a => `🔔 ${a}`).join("<br>")
                           : "No alerts reported.";
+                        setStationAlerts(prev => ({
+                          ...prev,
+                          [station.name]: alerts.length > 0
+                        }));
                       }
                     },
                   }}
@@ -396,11 +467,47 @@ const HomeScreen = () => {
                   {/* ---------- POPUP ENRIQUECIDO ---------- */}
                   <h3>{station.name}</h3>
                   <p>📍 Lat: {lat}, Lng: {lng}</p>
-                  <p>🚇 Line(s): {station.lines.map(l => l.name ?? l).join(", ")}</p>
-
-                  {/* Alertas dinámicas */}
-                  <div id={`alerts-${index}`} style={{ marginTop: 5, fontWeight: "bold" }}>
-                    Loading alerts...
+                  <p>🚇 Line(s): {station.lines.map(l => l.name ?? l).join(", ")}</p>                  {/* Alertas dinámicas */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: 5 }}>                    <div 
+                      id={`alerts-${index}`} 
+                      style={{ fontWeight: "bold", flex: 1 }}
+                    >
+                      Loading alerts...
+                    </div>
+                    {isAuthenticated && stationAlerts[station.name] && (
+                      <button
+                        style={{
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          backgroundColor: 'var(--button-bg)',
+                          color: 'var(--button-text)',
+                          border: 'none',
+                          cursor: 'pointer'
+                        }}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch(`${API_URL}/alerts/remove`, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ station: station.name })
+                            });                            if (response.ok) {
+                              const element = document.getElementById(`alerts-${index}`);
+                              if (element) {
+                                element.innerHTML = "No alerts reported.";
+                                setStationAlerts(prev => ({
+                                  ...prev,
+                                  [station.name]: false
+                                }));
+                              }
+                            }
+                          } catch (error) {
+                            console.error('Error removing alerts:', error);
+                          }
+                        }}
+                      >
+                        🗑️
+                      </button>
+                    )}
                   </div>
 
                   {/* Botón de reporte */}
@@ -419,8 +526,7 @@ const HomeScreen = () => {
                       {showPredefinedAlerts.map((alert, i) => (
                         <button
                           key={i}
-                          style={{ display: "block", margin: "2px 0", width: "100%" }}
-                          onClick={() => sendDirectAlert(station.name, alert)}
+                          style={{ display: "block", margin: "2px 0", width: "100%" }}                          onClick={() => sendDirectAlert(station.name, alert, index)}
                         >
                           {alert}
                         </button>
@@ -451,11 +557,10 @@ const HomeScreen = () => {
                             style={{ width: "90%", marginTop: 5 }}
                           />
                           <button
-                            style={{ marginTop: 3 }}
-                            onClick={() => {
+                            style={{ marginTop: 3 }}                            onClick={() => {
                               const text = freeTextAlert[index];
                               if (text) {
-                                sendDirectAlert(station.name, text);
+                                sendDirectAlert(station.name, text, index);
                                 setShowPopUpAlert(p => ({ ...p, [index]: false }));
                                 setFreeTextAlert(p => ({ ...p, [index]: "" }));
                                 setnewAlerts(p => ({ ...p, [index]: "" }));
@@ -510,14 +615,17 @@ const HomeScreen = () => {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ stations: [station.name] }),
-                    });
-                    const data = await response.json();
+                    });                    const data = await response.json();
                     const alerts = data[station.name] || [];
                     const element = document.getElementById(`alerts-basic-${index}`);
                     if (element) {
-                      element.innerHTML = alerts.length
+                      element.innerHTML = alerts.length > 0
                         ? alerts.map(a => `🔔 ${a}`).join("<br>")
                         : "No alerts reported.";
+                      setStationAlerts(prev => ({
+                        ...prev,
+                        [station.name]: alerts.length > 0
+                      }));
                     }
                   },
                 }}
@@ -528,11 +636,47 @@ const HomeScreen = () => {
                 <p>🚇 Line(s): {Array.from(linesByStation[normName] || []).join(", ")}</p>
                 <p style={{ fontStyle: "italic", color: "#888" }}>
                   Live updates not available for this station.
-                </p>
-
-                {/* Alertas dinámicas */}
-                <div id={`alerts-basic-${index}`} style={{ marginTop: 5, fontWeight: "bold" }}>
-                  Loading alerts...
+                </p>                {/* Alertas dinámicas */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: 5 }}>                  <div 
+                    id={`alerts-basic-${index}`} 
+                    style={{ fontWeight: "bold", flex: 1 }}
+                  >
+                    Loading alerts...
+                  </div>
+                  {isAuthenticated && stationAlerts[station.name] && (
+                    <button
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        backgroundColor: 'var(--button-bg)',
+                        color: 'var(--button-text)',
+                        border: 'none',
+                        cursor: 'pointer'
+                      }}
+                      onClick={async () => {
+                        try {
+                          const response = await fetch(`${API_URL}/alerts/remove`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ station: station.name })
+                          });
+                          if (response.ok) {                              const element = document.getElementById(`alerts-basic-${index}`);
+                              if (element) {
+                                element.innerHTML = "No alerts reported.";
+                                setStationAlerts(prev => ({
+                                  ...prev,
+                                  [station.name]: false
+                                }));
+                              }
+                          }
+                        } catch (error) {
+                          console.error('Error removing alerts:', error);
+                        }
+                      }}
+                    >
+                      🗑️
+                    </button>
+                  )}
                 </div>
 
                 {/* Botón de reporte */}
@@ -558,15 +702,14 @@ const HomeScreen = () => {
 
                     {showPredefinedAlerts.map((alert, i) => (
                       <button
-                        key={i}
-                        style={{ display: "block", margin: "2px 0", width: "100%" }}
-                        onClick={() => sendDirectAlert(station.name, alert)}
-                      >
-                        {alert}
-                      </button>
-                    ))}
+                        key={i}                      style={{ display: "block", margin: "2px 0", width: "100%" }}
+                      onClick={() => sendDirectAlert(station.name, alert, index)}
+                    >
+                      {alert}
+                    </button>
+                  ))}
 
-                    {!newAlerts[`basic-${index}`] && (
+                  {!newAlerts[`basic-${index}`] && (
                       <button
                         style={{ display: "block", margin: "2px 0", width: "100%" }}
                         onClick={e => {
@@ -594,11 +737,10 @@ const HomeScreen = () => {
                           style={{ width: "90%", marginTop: 5 }}
                         />
                         <button
-                          style={{ marginTop: 3 }}
-                          onClick={() => {
+                          style={{ marginTop: 3 }}                          onClick={() => {
                             const text = freeTextAlert[`basic-${index}`];
                             if (text) {
-                              sendDirectAlert(station.name, text);
+                              sendDirectAlert(station.name, text, index);
                               setShowPopUpAlert(p => ({ ...p, [`basic-${index}`]: false }));
                               setFreeTextAlert(p => ({ ...p, [`basic-${index}`]: "" }));
                               setnewAlerts(p => ({ ...p, [`basic-${index}`]: "" }));
@@ -613,8 +755,8 @@ const HomeScreen = () => {
                 )}
 
                 {/* Favoritos */}
-                <LikeButton 
-                  stationName={station.name} 
+                <LikeButton
+                  stationName={station.name}
                   requiresAuth={true}
                   isLoggedIn={isAuthenticated}
                 />
