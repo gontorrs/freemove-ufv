@@ -27,22 +27,20 @@ const useMergedStations = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        /* ① catálogo “rico” */
+        // ① catálogo “rico”
         const richRes = await fetch(`${API_URL}/stations`);
         const richJson = await richRes.json();
         const richMap = new Map(
           (richJson.stations || []).map(s => [normalize(s.name), s])
         );
 
-        /* ② catálogo completo */
+        // ② catálogo completo
         const allRes = await fetch(`${API_URL}/allstations`);
-        const allJson = await allRes.json();   // { name: [lat, lng] }
+        const allJson = await allRes.json(); // { name: [lat, lng] }
 
-        /* ③ fusión */
+        // ③ fusión
         const merged = Object.entries(allJson).map(([name, coordsArray]) => {
-          // ⇢ coordsArray siempre = [lat, lng]
           const [lat, lng] = coordsArray;
-
           const key = normalize(name);
           const rich = richMap.get(key);
 
@@ -57,9 +55,13 @@ const useMergedStations = () => {
         });
 
         // filtra entradas sin coordenadas válidas
-        setStations(
-          merged.filter(st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1]))
+        const finalStations = merged.filter(
+          st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1])
         );
+
+        setStations(finalStations);
+        localStorage.setItem("allStations", JSON.stringify(finalStations));
+        console.log("📍 Stations merged and saved:", finalStations);
       } catch (err) {
         console.error("Error merging stations:", err);
       } finally {
@@ -72,6 +74,7 @@ const useMergedStations = () => {
 
   return { stations, loadingStations };
 };
+
 
 const HomeScreen = () => {
   // Context for font size

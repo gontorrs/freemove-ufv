@@ -16,7 +16,68 @@
                 "color": "unknown"
             }
         ],
-        "times": []
+        "times": [
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:39:22+02:00"
+            },
+            {
+                "destination": "LAGUNA",
+                "line": "6",
+                "time": "2025-05-14T11:40:48+02:00"
+            },
+            {
+                "destination": "LAGUNA",
+                "line": "6",
+                "time": "2025-05-14T11:40:54+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:43:16+02:00"
+            },
+            {
+                "destination": "LAGUNA",
+                "line": "6",
+                "time": "2025-05-14T11:43:48+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:44:22+02:00"
+            },
+            {
+                "destination": "LAGUNA",
+                "line": "6",
+                "time": "2025-05-14T11:46:54+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:47:22+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:48:16+02:00"
+            },
+            {
+                "destination": "LAGUNA",
+                "line": "6",
+                "time": "2025-05-14T11:49:48+02:00"
+            },
+            {
+                "destination": "LAGUNA",
+                "line": "6",
+                "time": "2025-05-14T11:49:54+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:53:16+02:00"
+            }
+        ]
     },
     "Gregorio marañon": {
         "codStop": "4_142",
@@ -39,32 +100,122 @@
             {
                 "destination": "HOSPITAL INFANTA SOFIA",
                 "line": "10",
-                "time": "2025-05-14T01:42:41+02:00"
-            },
-            {
-                "destination": "PUERTA DEL SUR",
-                "line": "10",
-                "time": "2025-05-14T01:44:23+02:00"
+                "time": "2025-05-14T11:38:35+02:00"
             },
             {
                 "destination": "PITIS",
                 "line": "7",
-                "time": "2025-05-14T01:51:37+02:00"
+                "time": "2025-05-14T11:40:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:40:52+02:00"
+            },
+            {
+                "destination": "PUERTA DEL SUR",
+                "line": "10",
+                "time": "2025-05-14T11:41:29+02:00"
             },
             {
                 "destination": "HOSPITAL INFANTA SOFIA",
                 "line": "10",
-                "time": "2025-05-14T01:42:41+02:00"
+                "time": "2025-05-14T11:42:35+02:00"
             },
             {
                 "destination": "PUERTA DEL SUR",
                 "line": "10",
-                "time": "2025-05-14T01:44:23+02:00"
+                "time": "2025-05-14T11:43:29+02:00"
+            },
+            {
+                "destination": "HOSPITAL INFANTA SOFIA",
+                "line": "10",
+                "time": "2025-05-14T11:45:35+02:00"
             },
             {
                 "destination": "PITIS",
                 "line": "7",
-                "time": "2025-05-14T01:51:37+02:00"
+                "time": "2025-05-14T11:45:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:45:52+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:46:58+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:50:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL INFANTA SOFIA",
+                "line": "10",
+                "time": "2025-05-14T11:38:35+02:00"
+            },
+            {
+                "destination": "PUERTA DEL SUR",
+                "line": "10",
+                "time": "2025-05-14T11:38:41+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:40:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:40:52+02:00"
+            },
+            {
+                "destination": "PUERTA DEL SUR",
+                "line": "10",
+                "time": "2025-05-14T11:41:41+02:00"
+            },
+            {
+                "destination": "HOSPITAL INFANTA SOFIA",
+                "line": "10",
+                "time": "2025-05-14T11:42:35+02:00"
+            },
+            {
+                "destination": "PUERTA DEL SUR",
+                "line": "10",
+                "time": "2025-05-14T11:44:41+02:00"
+            },
+            {
+                "destination": "HOSPITAL INFANTA SOFIA",
+                "line": "10",
+                "time": "2025-05-14T11:45:35+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:45:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:45:52+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:46:58+02:00"
+            },
+            {
+                "destination": "PUERTA DEL SUR",
+                "line": "10",
+                "time": "2025-05-14T11:47:41+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:50:52+02:00"
             }
         ]
     },
@@ -87,34 +238,114 @@
         ],
         "times": [
             {
-                "destination": "CUATRO CAMINOS",
+                "destination": "LAS ROSAS",
                 "line": "2",
-                "time": "2025-05-14T01:43:16+02:00"
+                "time": "2025-05-14T11:40:27+02:00"
             },
             {
                 "destination": "PITIS",
                 "line": "7",
-                "time": "2025-05-14T01:54:25+02:00"
-            },
-            {
-                "destination": "PITIS",
-                "line": "7",
-                "time": "2025-05-14T01:40:25+02:00"
+                "time": "2025-05-14T11:40:37+02:00"
             },
             {
                 "destination": "CUATRO CAMINOS",
                 "line": "2",
-                "time": "2025-05-14T01:40:25+02:00"
+                "time": "2025-05-14T11:41:57+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:43:58+02:00"
+            },
+            {
+                "destination": "LAS ROSAS",
+                "line": "2",
+                "time": "2025-05-14T11:44:27+02:00"
             },
             {
                 "destination": "CUATRO CAMINOS",
                 "line": "2",
-                "time": "2025-05-14T01:43:16+02:00"
+                "time": "2025-05-14T11:44:45+02:00"
+            },
+            {
+                "destination": "CUATRO CAMINOS",
+                "line": "2",
+                "time": "2025-05-14T11:45:57+02:00"
             },
             {
                 "destination": "PITIS",
                 "line": "7",
-                "time": "2025-05-14T01:54:25+02:00"
+                "time": "2025-05-14T11:46:37+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:47:58+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:51:37+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:52:58+02:00"
+            },
+            {
+                "destination": "LAS ROSAS",
+                "line": "2",
+                "time": "2025-05-14T11:40:27+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:40:37+02:00"
+            },
+            {
+                "destination": "CUATRO CAMINOS",
+                "line": "2",
+                "time": "2025-05-14T11:41:57+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:43:58+02:00"
+            },
+            {
+                "destination": "LAS ROSAS",
+                "line": "2",
+                "time": "2025-05-14T11:44:27+02:00"
+            },
+            {
+                "destination": "CUATRO CAMINOS",
+                "line": "2",
+                "time": "2025-05-14T11:44:45+02:00"
+            },
+            {
+                "destination": "CUATRO CAMINOS",
+                "line": "2",
+                "time": "2025-05-14T11:45:57+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:46:37+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:47:58+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:51:37+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:52:58+02:00"
             }
         ]
     },
@@ -125,8 +356,49 @@
             -3.71373
         ],
         "accessibility": 2,
-        "lines": [],
-        "times": []
+        "lines": [
+            {
+                "name": "7",
+                "color": "unknown"
+            }
+        ],
+        "times": [
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:38:20+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:40:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:43:20+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:45:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:49:20+02:00"
+            },
+            {
+                "destination": "PITIS",
+                "line": "7",
+                "time": "2025-05-14T11:50:52+02:00"
+            },
+            {
+                "destination": "HOSPITAL DEL HENARES",
+                "line": "7",
+                "time": "2025-05-14T11:52:20+02:00"
+            }
+        ]
     },
     "Rios rosas": {
         "codStop": "4_7",
@@ -135,23 +407,7 @@
             -3.70133
         ],
         "accessibility": 0,
-        "lines": [
-            {
-                "name": "1",
-                "color": "unknown"
-            }
-        ],
-        "times": [
-            {
-                "destination": "VALDECARROS",
-                "line": "1",
-                "time": "2025-05-14T01:40:53+02:00"
-            },
-            {
-                "destination": "PINAR DE CHAMARTIN",
-                "line": "1",
-                "time": "2025-05-14T01:49:23+02:00"
-            }
-        ]
+        "lines": [],
+        "times": []
     }
 }
