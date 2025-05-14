@@ -1,6 +1,6 @@
 // Import dependencies and components
 import React, { useState, useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { API_URL } from "../App.jsx";
@@ -9,6 +9,19 @@ import LikeButton from "./LikeButton";
 import { Link } from "react-router-dom";
 import { useTransport } from "./TransportContext";
 import { Polyline } from "react-leaflet";
+
+// Add this new component for map controls
+const MapController = ({ center, zoom }) => {
+  const map = useMap();
+  
+  useEffect(() => {
+    if (center && zoom) {
+      map.setView(center, zoom);
+    }
+  }, [center, zoom, map]);
+  
+  return null;
+};
 
 // Define Metro icon
 const metroIcon = new L.Icon({
@@ -261,6 +274,52 @@ const HomeScreen = () => {
   };
 
 
+  // Add new state variables for station search
+  const [stationSearch, setStationSearch] = useState("");
+  const [filteredStations, setFilteredStations] = useState([]);
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [mapCenter, setMapCenter] = useState([40.4283, -3.7070]);
+  const [mapZoom, setMapZoom] = useState(14);
+
+  // Your existing state and hooks...
+
+  // Modify the station search function to only work when button is clicked
+  const handleStationSearch = () => {
+    if (stationSearch.trim()) {
+      setIsSearchActive(true);
+      
+      // Filter stations based on search term
+      const normalized = normalize(stationSearch);
+      const results = metroStations.filter(station => 
+        normalize(station.name).includes(normalized)
+      );
+      setFilteredStations(results);
+      
+      // If there's only one result, center the map on it
+      if (results.length === 1) {
+        const [lat, lng] = results[0].coordinates;
+        setMapCenter([lat, lng]);
+        setMapZoom(17); // Closer zoom level for single station
+      }
+    } else {
+      clearSearch();
+    }
+  };
+
+  // Function to clear search
+  const clearSearch = () => {
+    setStationSearch("");
+    setFilteredStations([]);
+    setIsSearchActive(false);
+    setMapCenter([40.4283, -3.7070]); // Reset to default center
+    setMapZoom(14); // Reset to default zoom
+  };
+
+  // Determine which stations to display
+  const stationsToDisplay = isSearchActive && filteredStations.length > 0 
+    ? filteredStations 
+    : (ruta ? metroStations.filter(station => routeStations.has(station.name)) : metroStations);
+
   return (
     <div
       style={{
@@ -309,117 +368,242 @@ const HomeScreen = () => {
             to save favorites and report issues.
           </p>
         </div>
-      )}      <div style={{
+      )}      {/* Combined search section with route search and station search side by side */}
+      <div style={{
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         width: "92%",
         maxWidth: "600px",
-        margin: "2rem auto",
+        margin: "1rem auto",
         gap: "0.5rem"
       }}>
-        <input
-          type="text"
-          placeholder="Origin"
-          value={origen}
-          onChange={(e) => setOrigen(e.target.value)}
-          style={{
-            width: "95%",
-            padding: "0.75rem",
-            borderRadius: "0.375rem",
-            border: "2px solid var(--accent-color)",
-            fontSize: `${fontSize}px`,
-            backgroundColor: "var(--input-bg)",
-            color: "var(--text-color)",
-            outline: "none",
-            marginBottom: "0.5rem",
-            transition: "border-color 0.2s ease, box-shadow 0.2s ease",
-          }}
-        />
-        <input
-          type="text"
-          placeholder="Destination"
-          value={destino}
-          onChange={(e) => setDestino(e.target.value)}
-          style={{
-            width: "95%",
-            padding: "0.75rem",
-            borderRadius: "0.375rem",
-            border: "2px solid var(--accent-color)",
-            fontSize: `${fontSize}px`,
-            backgroundColor: "var(--input-bg)",
-            color: "var(--text-color)",
-            outline: "none",
-            marginBottom: "0.5rem",
-            transition: "border-color 0.2s ease, box-shadow 0.2s ease",
-          }}
-        />        <button
-          style={{
-            width: "100%",
-            padding: "0.75rem 1.25rem",
-            borderRadius: "0.5rem",
-            border: "none",
-            backgroundColor: "var(--button-bg)",
-            color: "var(--button-text)",
-            fontSize: `${fontSize}px`,
-            fontWeight: "600",
-            cursor: "pointer",
-            transition: "all 0.2s ease",
-            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-            "&:hover": {
-              opacity: "0.9",
-              transform: "translateY(-1px)",
-              boxShadow: "0 4px 6px rgba(0, 0, 0, 0.15)"
-            }
-          }}
-          onClick={async () => {
-            if (!transportModes.metro) {
-              alert("Metro is disabled in Settings. Enable it to search for metro routes.");
-              return;
-            }
-            if (!origen || !destino) {
-              alert("Introduce origin and destination.");
-              return;
-            }
-            setLoading(true);
-            try {
-              const res = await fetch(
-                `${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`
-              );
-              const data = await res.json();              if (data.detail) {
-                alert(data.detail);
-                setRuta(null);
-                setRouteStations(new Set());
-              } else {
-                setRuta(data);
-                // Collect all stations in the route
-                const stationsInRoute = new Set();
-                data.segments.forEach(segment => {
-                  segment.stations.forEach(station => stationsInRoute.add(station));
-                });
-                setRouteStations(stationsInRoute);
-                console.log("✅ Trip Received:", data);
+        {/* Route search section */}
+        <div style={{ width: "100%" }}>
+          <h3 style={{ 
+            color: "var(--text-color)", 
+            margin: "0.5rem 0",
+            fontSize: `${fontSize + 2}px` 
+          }}>
+            🚇 Find Route
+          </h3>
+          
+          <input
+            type="text"
+            placeholder="Origin"
+            value={origen}
+            onChange={(e) => setOrigen(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "0.75rem",
+              borderRadius: "0.375rem",
+              border: "2px solid var(--accent-color)",
+              fontSize: `${fontSize}px`,
+              backgroundColor: "var(--input-bg)",
+              color: "var(--text-color)",
+              outline: "none",
+              marginBottom: "0.5rem",
+              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+            }}
+          />
+          
+          <input
+            type="text"
+            placeholder="Destination"
+            value={destino}
+            onChange={(e) => setDestino(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "0.75rem",
+              borderRadius: "0.375rem",
+              border: "2px solid var(--accent-color)",
+              fontSize: `${fontSize}px`,
+              backgroundColor: "var(--input-bg)",
+              color: "var(--text-color)",
+              outline: "none",
+              marginBottom: "0.5rem",
+              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+            }}
+          />
+          
+          <button
+            style={{
+              width: "100%",
+              padding: "0.75rem 1.25rem",
+              borderRadius: "0.5rem",
+              border: "none",
+              backgroundColor: "var(--button-bg)",
+              color: "var(--button-text)",
+              fontSize: `${fontSize}px`,
+              fontWeight: "600",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+              "&:hover": {
+                opacity: "0.9",
+                transform: "translateY(-1px)",
+                boxShadow: "0 4px 6px rgba(0, 0, 0, 0.15)"
               }
-            } catch (err) {
-              alert("Error when searching for trip.");
-              console.error(err);
-            } finally {
-              setLoading(false);
-            }
-          }}
-        >
-          Search route
-        </button>
-
+            }}
+            onClick={async () => {
+              if (!transportModes.metro) {
+                alert("Metro is disabled in Settings. Enable it to search for metro routes.");
+                return;
+              }
+              if (!origen || !destino) {
+                alert("Introduce origin and destination.");
+                return;
+              }
+              setLoading(true);
+              try {
+                const res = await fetch(
+                  `${API_URL}/navigation/${origen.toUpperCase()}/${destino.toUpperCase()}`
+                );
+                const data = await res.json();              if (data.detail) {
+                  alert(data.detail);
+                  setRuta(null);
+                  setRouteStations(new Set());
+                } else {
+                  setRuta(data);
+                  // Collect all stations in the route
+                  const stationsInRoute = new Set();
+                  data.segments.forEach(segment => {
+                    segment.stations.forEach(station => stationsInRoute.add(station));
+                  });
+                  setRouteStations(stationsInRoute);
+                  console.log("✅ Trip Received:", data);
+                }
+              } catch (err) {
+                alert("Error when searching for trip.");
+                console.error(err);
+              } finally {
+                setLoading(false);
+              }
+            }}
+          >
+            Search route
+          </button>
+        </div>
+        
+        {/* Station search section - moved here and styled as a separate section */}
+        <div style={{ 
+          width: "100%", 
+          marginTop: "1.5rem",
+          borderTop: "1px solid var(--border-color)",
+          paddingTop: "1rem"
+        }}>
+          <h3 style={{ 
+            color: "var(--text-color)", 
+            margin: "0.5rem 0",
+            fontSize: `${fontSize + 2}px` 
+          }}>
+            🔍 Find Station
+          </h3>
+          
+          <div style={{
+            display: "flex", 
+            alignItems: "center",
+            width: "100%", 
+            gap: "0.5rem"
+          }}>
+            <input
+              type="text"
+              placeholder="Station name..."
+              value={stationSearch}
+              onChange={(e) => setStationSearch(e.target.value)}
+              style={{
+                flex: 1,
+                padding: "0.75rem",
+                borderRadius: "0.375rem",
+                border: "2px solid var(--accent-color)",
+                fontSize: `${fontSize}px`,
+                backgroundColor: "var(--input-bg)",
+                color: "var(--text-color)",
+                outline: "none",
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleStationSearch();
+                }
+              }}
+            />
+            
+            <button
+              onClick={handleStationSearch}
+              style={{
+                padding: "0.75rem",
+                borderRadius: "0.375rem",
+                border: "none",
+                backgroundColor: "var(--accent-color)",
+                color: "white",
+                fontSize: `${fontSize}px`,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              aria-label="Search station"
+            >
+              🔍
+            </button>
+            
+            {isSearchActive && (
+              <button
+                onClick={clearSearch}
+                style={{
+                  padding: "0.75rem",
+                  borderRadius: "0.375rem",
+                  border: "none",
+                  backgroundColor: "#e74c3c",
+                  color: "white",
+                  fontSize: `${fontSize}px`,
+                  cursor: "pointer",
+                }}
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          
+          {isSearchActive && filteredStations.length === 0 && stationSearch && (
+            <div style={{
+              color: "#e74c3c",
+              width: "100%",
+              textAlign: "center",
+              padding: "0.5rem",
+            }}>
+              No stations found matching "{stationSearch}"
+            </div>
+          )}
+          
+          {isSearchActive && filteredStations.length > 0 && (
+            <div style={{
+              color: "var(--accent-color)",
+              width: "100%",
+              textAlign: "center",
+              padding: "0.5rem",
+              fontWeight: "bold"
+            }}>
+              {filteredStations.length === 1 
+                ? "1 station found" 
+                : `${filteredStations.length} stations found`}
+            </div>
+          )}
+        </div>
       </div>
+      
+      {/* Loading indicator */}
       {loading && (
         <div style={{ margin: "1rem auto" }}>
           <div className="spinner" />
           <p style={{ textAlign: "center", color: "var(--text-color)" }}>Calculating route...</p>
         </div>
-      )}      {ruta && ruta.segments && (        <div
-          style={{
-            width:"92%",
+      )}
+      
+      {/* Route display section */}
+      {ruta && ruta.segments && (
+        <div style={{ width:"92%",
             margin: "0 auto 1rem",
             padding: "1rem",
             border: "2px solid var(--accent-color)",
@@ -508,12 +692,14 @@ const HomeScreen = () => {
           minHeight: "570px"
         }}
       >
-      {/* Tile source: OpenStreetMap */}
+        <MapController center={mapCenter} zoom={mapZoom} />
+        
+        {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
           style={{ width: "92%" }}
-        />        {!loadingStations && transportModes.metro && metroStations.map((station, index) => {
+        />        {!loadingStations && transportModes.metro && stationsToDisplay.map((station, index) => {
           // Only show station if there's no route, or if it's part of the route
           if (ruta && !routeStations.has(station.name)) {
             return null;

@@ -332,9 +332,6 @@ def update_user_preferences(
         }
     }
 
-# Add these imports if not already present
-from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
 
 # Font size models
 class FontSizeUpdate(BaseModel):
