@@ -18,7 +18,6 @@ const metroIcon = new L.Icon({
   popupAnchor: [0, -30],
 });
 
-// HomeScreen.jsx  (añade arriba, junto a useState/useEffect)
 const normalize = t =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 
@@ -29,34 +28,46 @@ const useMergedStations = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // ① catálogo “rico”
         const richRes = await fetch(`${API_URL}/stations`);
         const richJson = await richRes.json();
         const richMap = new Map(
           (richJson.stations || []).map(s => [normalize(s.name), s])
         );
 
-        // ② catálogo completo
         const allRes = await fetch(`${API_URL}/allstations`);
-        const allJson = await allRes.json(); // { name: [lat, lng] }
+        const allJson = await allRes.json();
 
-        // ③ fusión
+        const linesRes = await fetch(`${API_URL}/linesJSON`);
+        const linesJson = await linesRes.json();
+
+        const linesIndex = {};
+        linesJson.forEach(line => {
+          line.stations.forEach(station => {
+            const key = normalize(station);
+            if (!linesIndex[key]) linesIndex[key] = [];
+            linesIndex[key].push({ name: line.name, color: line.color });
+          });
+        });
+
         const merged = Object.entries(allJson).map(([name, coordsArray]) => {
           const [lat, lng] = coordsArray;
           const key = normalize(name);
           const rich = richMap.get(key);
 
+          const lines = rich?.lines?.length
+            ? rich.lines
+            : linesIndex[key] || [];
+
           return {
             name,
             coordinates: [lat, lng],
-            lines: rich?.lines?.length ? rich.lines : [],
+            lines,
             accessibility: rich?.accessibility ?? 0,
             times: rich?.times ?? [],
             hasRichData: !!rich,
           };
         });
 
-        // filtra entradas sin coordenadas válidas
         const finalStations = merged.filter(
           st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1])
         );
@@ -77,7 +88,6 @@ const useMergedStations = () => {
   return { stations, loadingStations };
 };
 
-
 const HomeScreen = () => {
   // Context for font size
   const { fontSize } = useFontSize();
@@ -96,15 +106,45 @@ const HomeScreen = () => {
   const [newAlerts, setnewAlerts] = useState({});
   const [showPopUpAlert, setShowPopUpAlert] = useState({});
   const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);  const [freeTextAlert, setFreeTextAlert] = useState({});
-  const [stationAlerts, setStationAlerts] = useState({});
-
-  // Check if user is authenticated
+  const [stationAlerts, setStationAlerts] = useState({});  // Check if user is authenticated
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsAuthenticated(!!token);
+    const checkAuthStatus = () => {
+      const token = localStorage.getItem("token");
+      setIsAuthenticated(!!token);
+    };
+
+    // Initial check
+    checkAuthStatus();
+
+    // Listen for changes in localStorage
+    window.addEventListener('storage', checkAuthStatus);
+    
+    // Add event listener for custom logout event
+    const handleLogout = () => {
+      // Immediate state update on logout
+      setIsAuthenticated(false);
+      // Double-check local storage in case it was cleared
+      checkAuthStatus();
+    };
+
+    // Create a custom storage event listener for token changes
+    const handleTokenChange = () => {
+      const token = localStorage.getItem("token");
+      setIsAuthenticated(!!token);
+    };
+
+    // Listen for both storage changes and the custom logout event
+    window.addEventListener('logout', handleLogout);
+    window.addEventListener('tokenChange', handleTokenChange);
+    window.addEventListener('storage', checkAuthStatus);
+
+    return () => {
+      window.removeEventListener('storage', checkAuthStatus);
+      window.removeEventListener('logout', handleLogout);
+      window.removeEventListener('tokenChange', handleTokenChange);
+    };
   }, []);
   const [loading, setLoading] = useState(false);
-  // HomeScreen.jsx  (sustituye los dos useState y el primer useEffect)
   const { stations: metroStations, loadingStations } = useMergedStations();
 
   const [linesByStation, setLinesByStation] = useState({});
@@ -116,7 +156,7 @@ const HomeScreen = () => {
         st.lines.forEach(l => {
           const key = normalize(st.name);
           if (!tmp[key]) tmp[key] = new Set();
-          tmp[key].add(l.name ?? l);        // si línea es string u obj.
+          tmp[key].add(l.name ?? l);
         });
       });
       setLinesByStation(tmp);
@@ -246,45 +286,93 @@ const HomeScreen = () => {
             ⚠️ Metro is disabled in Settings. Stations and route search are hidden.
           </p>
         )}
-      </h1>
-
-      {/* Auth status banner */}
-      <div style={{
-        color: "var(--text-color)",
-        padding: "0.5rem 1rem",
-        marginBottom: "1rem",
-        borderRadius: "0.5rem",
-        textAlign: "center",
-        width: "90%",
-        margin: "0 auto 1rem auto"
+      </h1>      {/* Auth status banner */}
+      {!isAuthenticated && (
+        <div style={{
+          color: "var(--text-color)",
+          padding: "1rem",
+          marginBottom: "1rem",
+          borderRadius: "0.5rem",
+          textAlign: "center",
+          width: "90%",
+          margin: "0 auto 1rem auto",
+          border: "2px solid var(--text-color)",
+        }}>
+          <p style={{ margin: 0 }}>
+            👋 Welcome to FreeMove!{" "}
+            <Link to="/login" style={{ color: "var(--accent-color)", fontWeight: "bold", textDecoration: "underline" }}>
+              Login
+            </Link>{" "}
+            or{" "}
+            <Link to="/register" style={{ color: "var(--accent-color)", fontWeight: "bold", textDecoration: "underline" }}>
+              Register
+            </Link>{" "}
+            to save favorites and report issues.
+          </p>
+        </div>
+      )}      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        width: "95%",
+        maxWidth: "600px",
+        margin: "2rem auto",
+        gap: "0.5rem"
       }}>
-        <p>
-          👋 Welcome to FreeMove!{" "}
-          <Link to="/login" style={{ color: "var(--accent-color)", fontWeight: "bold", textDecoration: "underline" }}>
-            Login
-          </Link>{" "}
-          or{" "}
-          <Link to="/register" style={{ color: "var(--accent-color)", fontWeight: "bold", textDecoration: "underline" }}>
-            Register
-          </Link>{" "}
-          to save favorites and report issues.
-        </p>
-      </div>
-
-      <div className="search-box-container">
         <input
           type="text"
           placeholder="Origin"
           value={origen}
           onChange={(e) => setOrigen(e.target.value)}
+          style={{
+            width: "95%",
+            padding: "0.75rem",
+            borderRadius: "0.375rem",
+            border: "2px solid var(--accent-color)",
+            fontSize: `${fontSize}px`,
+            backgroundColor: "var(--input-bg)",
+            color: "var(--text-color)",
+            outline: "none",
+            marginBottom: "0.5rem",
+            transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+          }}
         />
         <input
           type="text"
           placeholder="Destination"
           value={destino}
           onChange={(e) => setDestino(e.target.value)}
-        />
-        <button
+          style={{
+            width: "95%",
+            padding: "0.75rem",
+            borderRadius: "0.375rem",
+            border: "2px solid var(--accent-color)",
+            fontSize: `${fontSize}px`,
+            backgroundColor: "var(--input-bg)",
+            color: "var(--text-color)",
+            outline: "none",
+            marginBottom: "0.5rem",
+            transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+          }}
+        />        <button
+          style={{
+            width: "100%",
+            padding: "0.75rem 1.25rem",
+            borderRadius: "0.5rem",
+            border: "none",
+            backgroundColor: "var(--button-bg)",
+            color: "var(--button-text)",
+            fontSize: `${fontSize}px`,
+            fontWeight: "600",
+            cursor: "pointer",
+            transition: "all 0.2s ease",
+            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+            "&:hover": {
+              opacity: "0.9",
+              transform: "translateY(-1px)",
+              boxShadow: "0 4px 6px rgba(0, 0, 0, 0.15)"
+            }
+          }}
           onClick={async () => {
             if (!transportModes.metro) {
               alert("Metro is disabled in Settings. Enable it to search for metro routes.");
@@ -330,38 +418,50 @@ const HomeScreen = () => {
           <div className="spinner" />
           <p style={{ textAlign: "center", color: "var(--text-color)" }}>Calculating route...</p>
         </div>
-      )}
-
-
-      {ruta && ruta.segments && (
+      )}      {ruta && ruta.segments && (
         <div
           style={{
             width: "92%",
             margin: "0 auto 1rem",
             padding: "1rem",
-            border: "1px solid #ccc",
+            border: "2px solid var(--accent-color)",
             borderRadius: "12px",
-            backgroundColor: "#fff",
+            backgroundColor: "var(--card-bg)",
             display: "flex",
             flexDirection: window.innerWidth < 768 ? "column" : "row",
-            gap: "1.5rem",
+            gap: "1rem",
             alignItems: "flex-start",
             justifyContent: "space-between",
-            boxShadow: "0px 2px 10px rgba(0,0,0,0.1)",
-            fontSize: window.innerWidth < 480 ? "0.9rem" : "1rem"
+            color: "var(--text-color)",
+            fontSize: window.innerWidth < 480 ? "0.9rem" : "1rem",
+            maxWidth: "800px",
           }}
-        >
-          <div style={{ flex: "1 1 250px", minWidth: "200px" }}>
-            <h2 style={{ margin: 0 }}>📋 Trip details</h2>
-            <p><strong>Total number of stops:</strong> {ruta.total_stops}</p>
-            <p><strong>Line changes:</strong> {ruta.total_line_changes}</p>
+        >          <div style={{ 
+            flex: "1", 
+            minWidth: window.innerWidth < 768 ? "100%" : "200px",
+            marginBottom: window.innerWidth < 768 ? "1rem" : "0"
+          }}>
+            <h2 style={{ 
+              margin: "0 0 0.5rem 0",
+              fontSize: window.innerWidth < 480 ? "1.2rem" : "1.5rem",
+              color: "var(--text-color)"
+            }}>📋 Trip details</h2>
+            <p style={{ margin: "0.5rem 0" }}><strong>Total number of stops:</strong> {ruta.total_stops}</p>
+            <p style={{ margin: "0.5rem 0" }}><strong>Line changes:</strong> {ruta.total_line_changes}</p>
           </div>
 
-          <div style={{ flex: "3 1 500px" }}>
+          <div style={{ flex: "3 1 10px" }}>
             {ruta.segments.map((segment, i) => (
               <div key={i} style={{ marginBottom: "1rem" }}>
-                <h3 style={{ color: segment.line_color, margin: "0.5rem 0" }}>🚇 {segment.line}</h3>
-                <ul style={{ listStyleType: "none", paddingLeft: 0, margin: 0 }}>
+                <h3 style={{ color: segment.line_color, margin: "0.5rem 0" }}>🚇 {segment.line}</h3>                <ul style={{ 
+                  listStyleType: "none", 
+                  paddingLeft: 0, 
+                  margin: "0.5rem 0",
+                  display: "flex",
+                  flexDirection: window.innerWidth < 768 ? "column" : "row",
+                  flexWrap: "wrap",
+                  gap: "0.5rem"
+                }}>
                   {segment.stations.map((station, j) => {
                     let symbol = "🟢 Stop";
                     if (j === 0 && i === 0) symbol = "🔵 Origin";
@@ -545,7 +645,16 @@ const HomeScreen = () => {
                             onChange={e =>
                               setFreeTextAlert(p => ({ ...p, [index]: e.target.value }))
                             }
-                            style={{ width: "90%", marginTop: 5 }}
+                            style={{
+                              width: "90%",
+                              marginTop: 5,
+                              padding: "0.75rem",
+                              borderRadius: "0.375rem",
+                              border: "2px solid var(--accent-color)",
+                              backgroundColor: "var(--input-bg)",
+                              color: "var(--text-color)",
+                              outline: "none"
+                            }}
                           />
                           <button
                             style={{ marginTop: 3 }}                            onClick={() => {

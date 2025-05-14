@@ -466,56 +466,6 @@ const Login = () => {
           </p>
         </div>
       </div>
-
-      {/* Footer */}
-      <footer
-        style={{
-          backgroundColor: "var(--footer-bg)",
-          color: "var(--footer-text)",
-          padding: "2rem 1rem",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ fontSize: `${fontSize - 2}px` }}>
-          © {new Date().getFullYear()} FreeMove App • Made for accessibility
-        </p>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "1rem",
-            marginTop: "1rem",
-          }}
-        >
-          <Link
-            to="/about"
-            style={{
-              color: "var(--footer-link)",
-              fontSize: `${fontSize - 2}px`,
-            }}
-          >
-            About
-          </Link>
-          <Link
-            to="/privacy"
-            style={{
-              color: "var(--footer-link)",
-              fontSize: `${fontSize - 2}px`,
-            }}
-          >
-            Privacy
-          </Link>
-          <Link
-            to="/contact"
-            style={{
-              color: "var(--footer-link)",
-              fontSize: `${fontSize - 2}px`,
-            }}
-          >
-            Contact
-          </Link>
-        </div>
-      </footer>
     </div>
   );
 };

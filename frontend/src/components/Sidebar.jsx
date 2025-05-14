@@ -47,10 +47,12 @@ const Sidebar = () => {
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
   };
-
   // Handle logout
   const handleLogout = () => {
     localStorage.removeItem("token");
+    // Dispatch both logout and tokenChange events to notify all components
+    window.dispatchEvent(new Event('logout'));
+    window.dispatchEvent(new Event('tokenChange'));
     setIsLoggedIn(false);
     // Close the sidebar after logout
     setIsOpen(false);
