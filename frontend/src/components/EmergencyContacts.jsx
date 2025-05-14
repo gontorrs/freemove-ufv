@@ -94,7 +94,7 @@ const EmergencyContacts = ({ tutorialStep, onTutorialNext }) => {
               onChange={(e) => setNewContact({...newContact, name: e.target.value})}
               required
               style={{
-                width: "100%",
+                width: "95%",
                 padding: "0.5rem",
                 marginBottom: "0.5rem",
                 borderRadius: "4px",
@@ -110,7 +110,7 @@ const EmergencyContacts = ({ tutorialStep, onTutorialNext }) => {
               onChange={(e) => setNewContact({...newContact, relation: e.target.value})}
               required
               style={{
-                width: "100%",
+                width: "95%",
                 padding: "0.5rem",
                 marginBottom: "0.5rem",
                 borderRadius: "4px",
@@ -126,7 +126,7 @@ const EmergencyContacts = ({ tutorialStep, onTutorialNext }) => {
               onChange={(e) => setNewContact({...newContact, phone: e.target.value})}
               required
               style={{
-                width: "100%",
+                width: "95%",
                 padding: "0.5rem",
                 marginBottom: "1rem",
                 borderRadius: "4px",
@@ -156,9 +156,9 @@ const EmergencyContacts = ({ tutorialStep, onTutorialNext }) => {
                 style={{
                   padding: "0.5rem 1rem",
                   borderRadius: "4px",
-                  border: "1px solid var(--accent-color)",
-                  backgroundColor: "var(--card-bg)",
-                  color: "var(--text-color)",
+                  border: "none",
+                  backgroundColor: "var(--button-bg)",
+                  color: "var(--button-text)",
                   cursor: "pointer",
                   flex: 1
                 }}
