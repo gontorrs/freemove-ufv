@@ -10,12 +10,11 @@ CREATE TABLE users (
     font_size INT,
     transportation_mode VARCHAR(10)
 );
-
 -- Create Favourite_stations table
 CREATE TABLE favourite_stations (
     favourite_id SERIAL PRIMARY KEY,
     user_id INT NOT NULL,
-    cod_stop VARCHAR(10) NOT NULL,
+    stop_name VARCHAR(100) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
@@ -28,13 +27,18 @@ INSERT INTO users (email, pw_hash, colorblind_type, font_size, transportation_mo
 ('admin@example.com', '$2a$10$xJwL5v5Jz5z5z5z5z5z5zO', NULL, 16, 'car');
 
 -- Insert dummy data into Favourite_stations table
-INSERT INTO favourite_stations (user_id, cod_stop) VALUES
-(1, 'STOP001'),
-(1, 'STOP002'),
-(2, 'STOP003'),
-(2, 'STOP004'),
-(2, 'STOP005'),
-(3, 'STOP001'),
-(4, 'STOP006'),
-(5, 'STOP007'),
-(5, 'STOP008');
+INSERT INTO favourite_stations (user_id, stop_name) VALUES
+(1, 'ISLAS FILIPINAS'),
+(1, 'GUZMAN EL BUENO'),
+(1, 'CANAL'),
+(1, 'LEGAZPI'),
+(1, 'DELICIAS'),
+(2, 'MONCLOA'),
+(2, 'LAS ROSAS'),
+(2, 'RIOS ROSAS'),
+(2, 'NUEVOS MINISTERIOS'),
+(2, 'CUATRO CAMINOS'),
+(3, 'PLAZA DE CASTILLA'),
+(4, 'PRADILLO'),
+(5, 'SAN NICASIO'),
+(5, 'SOL');
