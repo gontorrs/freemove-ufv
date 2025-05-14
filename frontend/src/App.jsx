@@ -7,6 +7,7 @@ import EmergencyContacts from "./components/EmergencyContacts";
 import Settings from "./components/Settings";
 import Profile from "./components/Profile";
 import Tutorial from "./components/Tutorial";
+import { TransportProvider } from "./components/TransportContext";
 import { useFontSize } from "./components/FontSizeContext.jsx";
 
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -108,9 +109,11 @@ const AppContent = () => {
 };
 
 const App = () => (
-  <Router>
-    <AppContent />
-  </Router>
+  <TransportProvider>
+    <Router>
+      <AppContent />
+    </Router>
+  </TransportProvider>
 );
 
 // Lógica para mostrar tutorial solo en la pantalla correspondiente
