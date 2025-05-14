@@ -27,34 +27,48 @@ const useMergedStations = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // ① catálogo “rico”
         const richRes = await fetch(`${API_URL}/stations`);
         const richJson = await richRes.json();
         const richMap = new Map(
           (richJson.stations || []).map(s => [normalize(s.name), s])
         );
 
-        // ② catálogo completo
         const allRes = await fetch(`${API_URL}/allstations`);
         const allJson = await allRes.json(); // { name: [lat, lng] }
 
-        // ③ fusión
+        const linesRes = await fetch(`${API_URL}/linesJSON`);
+        const linesJson = await linesRes.json();
+
+        const linesIndex = {};
+        linesJson.forEach(line => {
+          line.stations.forEach(station => {
+            const key = normalize(station);
+            if (!linesIndex[key]) linesIndex[key] = [];
+            linesIndex[key].push({ name: line.name, color: line.color });
+          });
+        });
+
+
+        // ⑤ fusión
         const merged = Object.entries(allJson).map(([name, coordsArray]) => {
           const [lat, lng] = coordsArray;
           const key = normalize(name);
           const rich = richMap.get(key);
 
+          const lines = rich?.lines?.length
+            ? rich.lines
+            : linesIndex[key] || [];
+
           return {
             name,
             coordinates: [lat, lng],
-            lines: rich?.lines?.length ? rich.lines : [],
+            lines,
             accessibility: rich?.accessibility ?? 0,
             times: rich?.times ?? [],
             hasRichData: !!rich,
           };
         });
 
-        // filtra entradas sin coordenadas válidas
         const finalStations = merged.filter(
           st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1])
         );
@@ -74,7 +88,6 @@ const useMergedStations = () => {
 
   return { stations, loadingStations };
 };
-
 
 const HomeScreen = () => {
   // Context for font size
