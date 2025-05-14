@@ -7,6 +7,8 @@ import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
 import { Link } from "react-router-dom";import { Polyline } from "react-leaflet";
+import { useTransport } from "./TransportContext";
+import { Polyline } from "react-leaflet";
 
 // Define Metro icon
 const metroIcon = new L.Icon({
@@ -27,22 +29,20 @@ const useMergedStations = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        /* ① catálogo “rico” */
+        // ① catálogo “rico”
         const richRes = await fetch(`${API_URL}/stations`);
         const richJson = await richRes.json();
         const richMap = new Map(
           (richJson.stations || []).map(s => [normalize(s.name), s])
         );
 
-        /* ② catálogo completo */
+        // ② catálogo completo
         const allRes = await fetch(`${API_URL}/allstations`);
-        const allJson = await allRes.json();   // { name: [lat, lng] }
+        const allJson = await allRes.json(); // { name: [lat, lng] }
 
-        /* ③ fusión */
+        // ③ fusión
         const merged = Object.entries(allJson).map(([name, coordsArray]) => {
-          // ⇢ coordsArray siempre = [lat, lng]
           const [lat, lng] = coordsArray;
-
           const key = normalize(name);
           const rich = richMap.get(key);
 
@@ -57,9 +57,13 @@ const useMergedStations = () => {
         });
 
         // filtra entradas sin coordenadas válidas
-        setStations(
-          merged.filter(st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1]))
+        const finalStations = merged.filter(
+          st => !isNaN(st.coordinates[0]) && !isNaN(st.coordinates[1])
         );
+
+        setStations(finalStations);
+        localStorage.setItem("allStations", JSON.stringify(finalStations));
+        console.log("📍 Stations merged and saved:", finalStations);
       } catch (err) {
         console.error("Error merging stations:", err);
       } finally {
@@ -73,12 +77,16 @@ const useMergedStations = () => {
   return { stations, loadingStations };
 };
 
+
 const HomeScreen = () => {
   // Context for font size
   const { fontSize } = useFontSize();
   
   // Authentication state
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const { transportModes } = useTransport();
+
 
   // State variables
   const [origen, setOrigen] = useState("");
@@ -190,6 +198,11 @@ const HomeScreen = () => {
         marginBottom: "0.5rem",
       }}>
         🏙️ Madrid Metro Map
+        {!transportModes.metro && (
+          <p style={{ color: "#e74c3c", textAlign: "center", marginBottom: "1rem" }}>
+            ⚠️ Metro is disabled in Settings. Stations and route search are hidden.
+          </p>
+        )}
       </h1>
       
       {/* Auth status banner */}
@@ -222,6 +235,10 @@ const HomeScreen = () => {
         />
         <button
           onClick={async () => {
+            if (!transportModes.metro) {
+              alert("Metro is disabled in Settings. Enable it to search for metro routes.");
+              return;
+            }
             if (!origen || !destino) {
               alert("Introduce origin and destination.");
               return;
@@ -243,12 +260,13 @@ const HomeScreen = () => {
               alert("Error when searching for trip.");
               console.error(err);
             } finally {
-              setLoading(false); // ✅ Esto es CLAVE
+              setLoading(false);
             }
           }}
         >
-          Buscar ruta
+          Search route
         </button>
+
       </div>
       {loading && (
         <div style={{ margin: "1rem auto" }}>
@@ -344,7 +362,7 @@ const HomeScreen = () => {
           attribution="&copy; OpenStreetMap contributors"
         />
 
-        {!loadingStations && metroStations.map((station, index) => {
+        {!loadingStations && transportModes.metro && metroStations.map((station, index) => {
           const [lat, lng] = station.coordinates;          // coords siempre iguales
           const normName = normalize(station.name);
 

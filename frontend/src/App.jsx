@@ -9,6 +9,7 @@ import Profile from "./components/Profile";
 import Tutorial from "./components/Tutorial";
 import Login from "./components/Login";
 import Register from "./components/Register";
+import { TransportProvider } from "./components/TransportContext";
 import { useFontSize } from "./components/FontSizeContext.jsx";
 
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -137,9 +138,11 @@ const AppContent = () => {
 };
 
 const App = () => (
-  <Router>
-    <AppContent />
-  </Router>
+  <TransportProvider>
+    <Router>
+      <AppContent />
+    </Router>
+  </TransportProvider>
 );
 
 // Logic for showing tutorial only on corresponding screen
