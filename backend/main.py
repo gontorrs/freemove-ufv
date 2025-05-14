@@ -135,15 +135,6 @@ class EmergencyContactResponse(BaseModel):
     relation: str
     phone: str
 
-# Create SQLAlchemy model for favorite stations - add with other models
-class FavoriteStation(Base):
-    __tablename__ = "favourite_stations"
-    
-    favourite_id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.user_id"))
-    stop_name = Column(String, nullable=False)
-
-
 # Database dependency
 def get_db():
     db = SessionLocal()
@@ -266,6 +257,12 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     db.add(new_user)
     db.commit()
     
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": new_user.email},
+        expires_delta=access_token_expires
+    )
+    
     return {"access_token": access_token, "token_type": "bearer"}
 
 # User login endpoint (JSON-based for API clients)
@@ -335,9 +332,6 @@ def update_user_preferences(
         }
     }
 
-# Add these imports if not already present
-from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
 
 # Font size models
 class FontSizeUpdate(BaseModel):
