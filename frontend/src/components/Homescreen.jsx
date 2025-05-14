@@ -379,22 +379,32 @@ const HomeScreen = () => {
         gap: "0.5rem"
       }}>
         {/* Route search section */}
-        <div style={{ width: "100%" }}>
-          <h3 style={{ 
-            color: "var(--text-color)", 
-            margin: "0.5rem 0",
-            fontSize: `${fontSize + 2}px` 
-          }}>
-            🚇 Find Route
-          </h3>
-          
+        <div style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          width: "92%",
+          maxWidth: "600px",
+          margin: "2rem auto",
+          gap: "0.5rem"
+        }}>
+          <div style={{ width: "100%" }}>
+            <h3 style={{ 
+              color: "var(--text-color)", 
+              margin: "0.5rem 0",
+              fontSize: `${fontSize + 2}px` 
+            }}>
+              🚇 Find Route
+            </h3>
+          </div>
+
           <input
             type="text"
             placeholder="Origin"
             value={origen}
             onChange={(e) => setOrigen(e.target.value)}
             style={{
-              width: "100%",
+              width: "95%",
               padding: "0.75rem",
               borderRadius: "0.375rem",
               border: "2px solid var(--accent-color)",
@@ -413,7 +423,7 @@ const HomeScreen = () => {
             value={destino}
             onChange={(e) => setDestino(e.target.value)}
             style={{
-              width: "100%",
+              width: "95%",
               padding: "0.75rem",
               borderRadius: "0.375rem",
               border: "2px solid var(--accent-color)",
@@ -428,7 +438,7 @@ const HomeScreen = () => {
           
           <button
             style={{
-              width: "100%",
+              width: "95%",
               padding: "0.75rem 1.25rem",
               borderRadius: "0.5rem",
               border: "none",
@@ -439,11 +449,6 @@ const HomeScreen = () => {
               cursor: "pointer",
               transition: "all 0.2s ease",
               boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-              "&:hover": {
-                opacity: "0.9",
-                transform: "translateY(-1px)",
-                boxShadow: "0 4px 6px rgba(0, 0, 0, 0.15)"
-              }
             }}
             onClick={async () => {
               if (!transportModes.metro) {
@@ -473,6 +478,7 @@ const HomeScreen = () => {
                   setRouteStations(stationsInRoute);
                   console.log("✅ Trip Received:", data);
                 }
+                
               } catch (err) {
                 alert("Error when searching for trip.");
                 console.error(err);
@@ -485,25 +491,32 @@ const HomeScreen = () => {
           </button>
         </div>
         
-        {/* Station search section - moved here and styled as a separate section */}
+        {/* Station search section */}
         <div style={{ 
-          width: "100%", 
-          marginTop: "1.5rem",
+          width: "92%",
+          maxWidth: "600px",
+          margin: "0 auto",
           borderTop: "1px solid var(--border-color)",
-          paddingTop: "1rem"
+          paddingTop: "1rem",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}>
-          <h3 style={{ 
-            color: "var(--text-color)", 
-            margin: "0.5rem 0",
-            fontSize: `${fontSize + 2}px` 
-          }}>
-            🔍 Find Station
-          </h3>
-          
+          <div style={{ width: "100%" }}>
+            <h3 style={{ 
+              color: "var(--text-color)", 
+              margin: "0.5rem 0",
+              fontSize: `${fontSize + 2}px` 
+            }}>
+              🔍 Find Station
+            </h3>
+          </div>
+
           <div style={{
-            display: "flex", 
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            width: "100%", 
             gap: "0.5rem"
           }}>
             <input
@@ -512,7 +525,7 @@ const HomeScreen = () => {
               value={stationSearch}
               onChange={(e) => setStationSearch(e.target.value)}
               style={{
-                flex: 1,
+                width: "95%",
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "2px solid var(--accent-color)",
@@ -520,6 +533,8 @@ const HomeScreen = () => {
                 backgroundColor: "var(--input-bg)",
                 color: "var(--text-color)",
                 outline: "none",
+                marginBottom: "0.5rem",
+                transition: "border-color 0.2s ease, box-shadow 0.2s ease",
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -528,68 +543,47 @@ const HomeScreen = () => {
               }}
             />
             
-            <button
-              onClick={handleStationSearch}
-              style={{
-                padding: "0.75rem",
-                borderRadius: "0.375rem",
-                border: "none",
-                backgroundColor: "var(--accent-color)",
-                color: "white",
-                fontSize: `${fontSize}px`,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              aria-label="Search station"
-            >
-              🔍
-            </button>
-            
-            {isSearchActive && (
+            <div style={{ width: "95%", display: "flex", gap: "0.5rem" }}>
               <button
-                onClick={clearSearch}
+                onClick={handleStationSearch}
                 style={{
-                  padding: "0.75rem",
-                  borderRadius: "0.375rem",
+                  width: "100%",
+                  padding: "0.75rem 1.25rem",
+                  borderRadius: "0.5rem",
                   border: "none",
-                  backgroundColor: "#e74c3c",
-                  color: "white",
+                  backgroundColor: "var(--button-bg)",
+                  color: "var(--button-text)",
                   fontSize: `${fontSize}px`,
+                  fontWeight: "600",
                   cursor: "pointer",
+                  transition: "all 0.2s ease",
+                  boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
                 }}
-                aria-label="Clear search"
               >
-                ✕
+                Search station
               </button>
-            )}
+              
+              {isSearchActive && (
+                <button
+                  onClick={clearSearch}
+                  style={{
+                    padding: "0.75rem 1.25rem",
+                    borderRadius: "0.5rem",
+                    border: "none",
+                    backgroundColor: "#e74c3c",
+                    color: "white",
+                    fontSize: `${fontSize}px`,
+                    fontWeight: "600",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
-          
-          {isSearchActive && filteredStations.length === 0 && stationSearch && (
-            <div style={{
-              color: "#e74c3c",
-              width: "100%",
-              textAlign: "center",
-              padding: "0.5rem",
-            }}>
-              No stations found matching "{stationSearch}"
-            </div>
-          )}
-          
-          {isSearchActive && filteredStations.length > 0 && (
-            <div style={{
-              color: "var(--accent-color)",
-              width: "100%",
-              textAlign: "center",
-              padding: "0.5rem",
-              fontWeight: "bold"
-            }}>
-              {filteredStations.length === 1 
-                ? "1 station found" 
-                : `${filteredStations.length} stations found`}
-            </div>
-          )}
         </div>
       </div>
       
