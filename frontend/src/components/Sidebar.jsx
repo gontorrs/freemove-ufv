@@ -94,7 +94,7 @@ const Sidebar = () => {
               style={{ fontSize: `${fontSize}px` }}
               onClick={() => setIsOpen(false)}
             >
-              👤 Profile & Accessibility
+              🔎 Accessibility
             </Link>
           </li>
 
@@ -119,7 +119,7 @@ const Sidebar = () => {
                   style={{ fontSize: `${fontSize}px` }}
                   onClick={() => setIsOpen(false)}
                 >
-                  ⚙️ Settings
+                  ⚙️ Transport Settings
                 </Link>
               </li>
               <li>

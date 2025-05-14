@@ -348,11 +348,13 @@ button:focus-visible {
 }
 
 .search-box-container button {
-  background-color: #000;
-  color: #fff;
+  background-color: var(--button-bg);
+  color: var(--button-text);
   border: none;
   cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
 }
+
 
 /* MOBILE: apila los elementos verticalmente */
 @media (max-width: 768px) {
