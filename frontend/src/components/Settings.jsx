@@ -2,19 +2,17 @@
 import React, { useState } from "react";
 import ToggleSwitch from "./ToggleSwitch";
 import { useFontSize } from "./FontSizeContext.jsx";
-import Tutorial from "./Tutorial.jsx";
 import "../index.css"; // Make sure this is where your styles live
+import { useTransport } from "./TransportContext";
+
 
 // Settings screen component
-const Settings = ({ tutorialStep, onTutorialNext }) => {
+const Settings = () => {
   // Access current font size from global context
   const { fontSize } = useFontSize();
 
   // Local state to manage selected transport modes
-  const [transportModes, setTransportModes] = useState({
-    bus: false,
-    metro: true,
-  });
+  const { transportModes, setTransportModes } = useTransport();
 
   return (
     // Main container for settings

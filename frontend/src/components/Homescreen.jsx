@@ -6,6 +6,7 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
+import { useTransport } from "./TransportContext";
 import { Polyline } from "react-leaflet";
 
 // Define Metro icon
@@ -79,6 +80,7 @@ const useMergedStations = () => {
 const HomeScreen = () => {
   // Context for font size
   const { fontSize } = useFontSize();
+  const { transportModes } = useTransport();
 
   // State variables
   const [origen, setOrigen] = useState("");
@@ -168,6 +170,11 @@ const HomeScreen = () => {
         marginBottom: "0.5rem",
       }}>
         🏙️ Madrid Metro Map
+        {!transportModes.metro && (
+          <p style={{ color: "#e74c3c", textAlign: "center", marginBottom: "1rem" }}>
+            ⚠️ Metro is disabled in Settings. Stations and route search are hidden.
+          </p>
+        )}
       </h1>
       <div className="search-box-container">
         <input
@@ -184,6 +191,10 @@ const HomeScreen = () => {
         />
         <button
           onClick={async () => {
+            if (!transportModes.metro) {
+              alert("Metro is disabled in Settings. Enable it to search for metro routes.");
+              return;
+            }
             if (!origen || !destino) {
               alert("Introduce origin and destination.");
               return;
@@ -205,12 +216,13 @@ const HomeScreen = () => {
               alert("Error when searching for trip.");
               console.error(err);
             } finally {
-              setLoading(false); // ✅ Esto es CLAVE
+              setLoading(false);
             }
           }}
         >
-          Buscar ruta
+          Search route
         </button>
+
       </div>
       {loading && (
         <div style={{ margin: "1rem auto" }}>
@@ -306,7 +318,7 @@ const HomeScreen = () => {
           attribution="&copy; OpenStreetMap contributors"
         />
 
-        {!loadingStations && metroStations.map((station, index) => {
+        {!loadingStations && transportModes.metro && metroStations.map((station, index) => {
           const [lat, lng] = station.coordinates;          // coords siempre iguales
           const normName = normalize(station.name);
 
