@@ -9,7 +9,7 @@ from alerts import get_alerts_for_stations
 from navigation import find_route
 from citram_api.api.lines.lines import get_line_info
 from citram_api.api.stops.stops import get_stops_by_zip_code, get_stop_times, get_nearest_stops
-from alerts import add_alert, AlertInput
+from alerts import add_alert, AlertInput, remove_alerts
 from alerts import get_preset_alerts
 import json
 from navigation import find_route, normalize
@@ -24,6 +24,7 @@ from jose import jwt, JWTError
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from typing import Optional
 from dotenv import load_dotenv
+from fastapi.responses import JSONResponse
 
 # Load environment variables
 load_dotenv()
@@ -495,6 +496,14 @@ async def get_alerts_for_given_stations(request: Request):
 @app.post("/alerts/report")
 def report_alert(alert: AlertInput):
     return add_alert(alert)
+
+@app.post("/alerts/remove")
+async def remove_station_alerts(request: Request):
+    body = await request.json()
+    station = body.get("station")
+    if not station:
+        raise HTTPException(status_code=400, detail="Station name is required")
+    return remove_alerts(station)
 
 
 @app.get("/navigation/{start_station}/{end_station}")
