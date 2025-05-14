@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 
 // Generic Like button component for managing station favorites
-const LikeButton = ({ stationName, onToggleFavorite }) => {
+const LikeButton = ({ stationName, onToggleFavorite, requiresAuth = false, isLoggedIn = true }) => {
   const [isLiked, setIsLiked] = useState(false);
 
   // On component mount or when stationName changes, check localStorage
@@ -13,6 +13,14 @@ const LikeButton = ({ stationName, onToggleFavorite }) => {
 
   // Function to handle favorite toggle logic
   const toggleFavorite = () => {
+    // If authentication is required but user is not logged in
+    if (requiresAuth && !isLoggedIn) {
+      if (window.confirm("You need to login to save favorites. Would you like to login now?")) {
+        window.location.href = "/login";
+      }
+      return;
+    }
+    
     const storedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
     let updatedFavorites;
 

@@ -14,14 +14,18 @@ const Login = () => {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Get return path from URL query params (if any)
+  const query = new URLSearchParams(location.search);
+  const returnTo = query.get('returnTo') || '/';
+
   // Check if user is already logged in when component loads
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
       // If already logged in, redirect to home
-      navigate("/");
+      navigate(returnTo);
     }
-  }, [navigate]);
+  }, [navigate, returnTo]);
 
   // Handle login form submission
   const handleSubmit = async (e) => {

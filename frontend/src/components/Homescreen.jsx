@@ -6,7 +6,7 @@ import L from "leaflet";
 import { API_URL } from "../App.jsx";
 import { useFontSize } from "./FontSizeContext.jsx";
 import LikeButton from "./LikeButton";
-
+import { Link } from "react-router-dom";
 
 // Define Metro icon
 const metroIcon = new L.Icon({
@@ -19,6 +19,9 @@ const metroIcon = new L.Icon({
 const HomeScreen = () => {
   // Context for font size
   const { fontSize } = useFontSize();
+  
+  // Authentication state
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // State variables
   const [metroStations, setMetroStations] = useState([]);
@@ -26,6 +29,12 @@ const HomeScreen = () => {
   const [showPopUpAlert, setShowPopUpAlert] = useState({});
   const [showPredefinedAlerts, setPredefinedAlerts] = useState([]);  
   const [freeTextAlert, setFreeTextAlert] = useState({});
+
+  // Check if user is authenticated
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsAuthenticated(!!token);
+  }, []);
 
   // Fetch metro stations from API
   useEffect(() => {
@@ -50,6 +59,14 @@ const HomeScreen = () => {
   
   // Function to send predefined alert to the backend
   const sendDirectAlert = async (stationName, alertText) => {
+    if (!isAuthenticated) {
+      // If not authenticated, prompt to log in
+      if (window.confirm("You need to login to report alerts. Would you like to login now?")) {
+        window.location.href = "/login";
+      }
+      return;
+    }
+    
     const res = await fetch(`${API_URL}/alerts/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -57,11 +74,19 @@ const HomeScreen = () => {
     });
   
     const data = await res.json();
-    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
+    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With your report you are helping other users.");
   };
   
   // Function to send custom alert after pressing the button
   const sendAlert = async (stationName, index) => {
+    if (!isAuthenticated) {
+      // If not authenticated, prompt to log in
+      if (window.confirm("You need to login to report alerts. Would you like to login now?")) {
+        window.location.href = "/login";
+      }
+      return;
+    }
+    
     const textAlert = newAlerts[index];
     if (!textAlert) return;
   
@@ -72,7 +97,7 @@ const HomeScreen = () => {
     });
   
     const data = await res.json();
-    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With you report you are helping other users.");
+    alert(data.confirmed ? "Alert confirmed!" : "Thank you! With your report you are helping other users.");
     
     // Reset the alert input popup
     setShowPopUpAlert((prev) => ({ ...prev, [index]: false }));
@@ -100,6 +125,22 @@ const HomeScreen = () => {
       }}>
         🏙️ Madrid Metro Map
       </h1>
+      
+      {/* Auth status banner */}
+      {!isAuthenticated && (
+        <div style={{
+          backgroundColor: "var(--primary-color)",
+          color: "#fff",
+          padding: "0.5rem 1rem",
+          marginBottom: "1rem",
+          borderRadius: "0.5rem",
+          textAlign: "center",
+          width: "90%",
+          margin: "0 auto 1rem auto"
+        }}>
+          <p>👋 Welcome to FreeMove! <Link to="/login" style={{ color: "#fff", fontWeight: "bold", textDecoration: "underline" }}>Login</Link> or <Link to="/register" style={{ color: "#fff", fontWeight: "bold", textDecoration: "underline" }}>Register</Link> to save favorites and report issues.</p>
+        </div>
+      )}
 
       <MapContainer
         center={[40.4283, -3.7070]}
@@ -111,8 +152,6 @@ const HomeScreen = () => {
           minHeight: "570px"
         }}
       >
-
-          
         {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -168,15 +207,21 @@ const HomeScreen = () => {
                  {/* Button to report a problem (shows alert options) */}
                 <button
                   style={{ marginTop: "5px" }}
-                  onClick={() =>
-                    setShowPopUpAlert((prev) => ({ ...prev, [index]: !prev[index] }))
-                  }
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      if (window.confirm("You need to login to report alerts. Would you like to login now?")) {
+                        window.location.href = "/login";
+                      }
+                    } else {
+                      setShowPopUpAlert((prev) => ({ ...prev, [index]: !prev[index] }))
+                    }
+                  }}
                 >
                   🚨 Is there a problem?
                 </button>
 
                 {/* Alert popup shown when user clicks the alert button */}
-                {showPopUpAlert[index] && (
+                {isAuthenticated && showPopUpAlert[index] && (
                   <div style={{ marginTop: "5px" }}>
                     <p>Select or write an alert:</p>
 
@@ -240,7 +285,11 @@ const HomeScreen = () => {
                 )}
 
                 {/* Like button to favorite the station */}
-                <LikeButton stationName={station.name} />
+                <LikeButton 
+                  stationName={station.name} 
+                  requiresAuth={true}
+                  isLoggedIn={isAuthenticated}
+                />
 
                 {/* Upcoming train times (limited to 3) */}
                 <div>

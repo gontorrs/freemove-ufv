@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 import HomeScreen from "./components/Homescreen";
 import Favorites from "./components/Favorites";
 import Sidebar from "./components/Sidebar";
@@ -10,31 +10,26 @@ import Tutorial from "./components/Tutorial";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import { useFontSize } from "./components/FontSizeContext.jsx";
-import { AuthProvider, useAuth } from "./components/AuthContext.jsx";
 
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-// Protected route component
-const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, isLoading } = useAuth();
+// Auth check component that redirects to login if not authenticated
+const RequireAuth = ({ children }) => {
+  const isAuthenticated = localStorage.getItem("token");
   const location = useLocation();
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
+  
   if (!isAuthenticated) {
-    // Redirect to login page but save the location they were trying to access
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    // Redirect to login with return path
+    window.location.href = `/login?returnTo=${encodeURIComponent(location.pathname)}`;
+    return null;
   }
-
+  
   return children;
 };
 
 const AppContent = () => {
   const { fontSize } = useFontSize();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
 
   const [tutorialStep, setTutorialStep] = useState(() => {
     const completed = localStorage.getItem("tutorialCompleted");
@@ -55,9 +50,10 @@ const AppContent = () => {
           return next;
         }
       });
-    }, 50); // slight delay to prevent glitches
+    }, 50); // slight delay to avoid glitches
   };
 
+  // Check for saved theme on load
   useEffect(() => {
     const savedTheme = localStorage.getItem("colorTheme") || "default";
     document.body.className = "";
@@ -67,92 +63,73 @@ const AppContent = () => {
   return (
     <div className="app-wrapper">
       <div style={{ ...styles.appContainer, fontSize: `${fontSize}px` }}>
-        {isAuthenticated && <Sidebar />}
+        <Sidebar />
         <div style={styles.contentContainer}>
           <Routes>
-            <Route
-              path="/login"
-              element={
-                isAuthenticated ? (
-                  <Navigate to="/" replace />
-                ) : (
-                  <Login />
-                )
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                isAuthenticated ? (
-                  <Navigate to="/" replace />
-                ) : (
-                  <Register />
-                )
-              }
-            />
+            {/* Public routes that don't require authentication */}
             <Route
               path="/"
               element={
-                <ProtectedRoute>
-                  <HomeScreen
-                    tutorialStep={tutorialStep}
-                    onTutorialNext={handleTutorialNext}
-                  />
-                </ProtectedRoute>
+                <HomeScreen
+                  tutorialStep={tutorialStep}
+                  onTutorialNext={handleTutorialNext}
+                />
               }
             />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            
+            {/* Profile is accessible to all users for accessibility settings */}
+            <Route
+              path="/profile"
+              element={
+                <Profile
+                  tutorialStep={tutorialStep}
+                  onTutorialNext={handleTutorialNext}
+                />
+              }
+            />
+            
+            {/* Protected routes that require authentication */}
             <Route
               path="/favorites"
               element={
-                <ProtectedRoute>
+                <RequireAuth>
                   <Favorites
                     tutorialStep={tutorialStep}
                     onTutorialNext={handleTutorialNext}
                   />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile
-                    tutorialStep={tutorialStep}
-                    onTutorialNext={handleTutorialNext}
-                  />
-                </ProtectedRoute>
+                </RequireAuth>
               }
             />
             <Route
               path="/settings"
               element={
-                <ProtectedRoute>
+                <RequireAuth>
                   <Settings
                     tutorialStep={tutorialStep}
                     onTutorialNext={handleTutorialNext}
                   />
-                </ProtectedRoute>
+                </RequireAuth>
               }
             />
             <Route
               path="/emergency-contacts"
               element={
-                <ProtectedRoute>
+                <RequireAuth>
                   <EmergencyContacts
                     tutorialStep={tutorialStep}
                     onTutorialNext={handleTutorialNext}
                   />
-                </ProtectedRoute>
+                </RequireAuth>
               }
             />
-            {/* Redirect any unknown routes to home */}
-            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
       </div>
 
-      {/* Show tutorial only for authenticated users when appropriate */}
-      {isAuthenticated && shouldShowTutorial(location.pathname, tutorialStep) && (
+      {/* Show tutorial only on corresponding screens */}
+      {shouldShowTutorial(location.pathname, tutorialStep) && (
         <Tutorial step={tutorialStep} onNext={handleTutorialNext} />
       )}
     </div>
@@ -161,9 +138,7 @@ const AppContent = () => {
 
 const App = () => (
   <Router>
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <AppContent />
   </Router>
 );
 
@@ -186,7 +161,7 @@ const styles = {
   },
   contentContainer: {
     flex: 1,
-    overflow: "hidden",
+    overflow: "auto",
     padding: "20px",
     position: "relative",
   },
