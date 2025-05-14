@@ -7,10 +7,26 @@ import EmergencyContacts from "./components/EmergencyContacts";
 import Settings from "./components/Settings";
 import Profile from "./components/Profile";
 import Tutorial from "./components/Tutorial";
+import Login from "./components/Login";
+import Register from "./components/Register";
 import { TransportProvider } from "./components/TransportContext";
 import { useFontSize } from "./components/FontSizeContext.jsx";
 
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+// Auth check component that redirects to login if not authenticated
+const RequireAuth = ({ children }) => {
+  const isAuthenticated = localStorage.getItem("token");
+  const location = useLocation();
+  
+  if (!isAuthenticated) {
+    // Redirect to login with return path
+    window.location.href = `/login?returnTo=${encodeURIComponent(location.pathname)}`;
+    return null;
+  }
+  
+  return children;
+};
 
 const AppContent = () => {
   const { fontSize } = useFontSize();
@@ -23,22 +39,22 @@ const AppContent = () => {
   });
 
   const handleTutorialNext = () => {
-  setTimeout(() => {
-    setTutorialStep((prev) => {
-      const next = prev + 1;
-      if (next > 11) {
-        localStorage.setItem("tutorialCompleted", "true");
-        localStorage.removeItem("tutorialStep");
-        return 0;
-      } else {
-        localStorage.setItem("tutorialStep", next);
-        return next;
-      }
-    });
-  }, 50); // retraso muy leve pero ayuda a evitar glitches
+    setTimeout(() => {
+      setTutorialStep((prev) => {
+        const next = prev + 1;
+        if (next > 11) {
+          localStorage.setItem("tutorialCompleted", "true");
+          localStorage.removeItem("tutorialStep");
+          return 0;
+        } else {
+          localStorage.setItem("tutorialStep", next);
+          return next;
+        }
+      });
+    }, 50); // slight delay to avoid glitches
   };
 
-
+  // Check for saved theme on load
   useEffect(() => {
     const savedTheme = localStorage.getItem("colorTheme") || "default";
     document.body.className = "";
@@ -51,6 +67,7 @@ const AppContent = () => {
         <Sidebar />
         <div style={styles.contentContainer}>
           <Routes>
+            {/* Public routes that don't require authentication */}
             <Route
               path="/"
               element={
@@ -60,15 +77,10 @@ const AppContent = () => {
                 />
               }
             />
-            <Route
-              path="/favorites"
-              element={
-                <Favorites
-                  tutorialStep={tutorialStep}
-                  onTutorialNext={handleTutorialNext}
-                />
-              }
-            />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            
+            {/* Profile is accessible to all users for accessibility settings */}
             <Route
               path="/profile"
               element={
@@ -78,29 +90,46 @@ const AppContent = () => {
                 />
               }
             />
+            
+            {/* Protected routes that require authentication */}
+            <Route
+              path="/favorites"
+              element={
+                <RequireAuth>
+                  <Favorites
+                    tutorialStep={tutorialStep}
+                    onTutorialNext={handleTutorialNext}
+                  />
+                </RequireAuth>
+              }
+            />
             <Route
               path="/settings"
               element={
-                <Settings
-                  tutorialStep={tutorialStep}
-                  onTutorialNext={handleTutorialNext}
-                />
+                <RequireAuth>
+                  <Settings
+                    tutorialStep={tutorialStep}
+                    onTutorialNext={handleTutorialNext}
+                  />
+                </RequireAuth>
               }
             />
             <Route
               path="/emergency-contacts"
               element={
-                <EmergencyContacts
-                  tutorialStep={tutorialStep}
-                  onTutorialNext={handleTutorialNext}
-                />
+                <RequireAuth>
+                  <EmergencyContacts
+                    tutorialStep={tutorialStep}
+                    onTutorialNext={handleTutorialNext}
+                  />
+                </RequireAuth>
               }
             />
           </Routes>
         </div>
       </div>
 
-      {/* Mostrar tutorial solo cuando corresponda */}
+      {/* Show tutorial only on corresponding screens */}
       {shouldShowTutorial(location.pathname, tutorialStep) && (
         <Tutorial step={tutorialStep} onNext={handleTutorialNext} />
       )}
@@ -116,7 +145,7 @@ const App = () => (
   </TransportProvider>
 );
 
-// Lógica para mostrar tutorial solo en la pantalla correspondiente
+// Logic for showing tutorial only on corresponding screen
 const shouldShowTutorial = (path, step) => {
   if (step === 0) return false;
   if (step >= 1 && step <= 4 && path === "/") return true;
