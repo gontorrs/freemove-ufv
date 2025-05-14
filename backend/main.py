@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request, HTTPException, Depends, status
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import uvicorn
 from utils import DataManager
@@ -16,7 +17,7 @@ from navigation import find_route, normalize
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from passlib.context import CryptContext
 from os import getenv
 from datetime import datetime, timedelta
@@ -49,6 +50,22 @@ class User(Base):
     colorblind_type = Column(String, nullable=True)
     font_size = Column(Integer, nullable=True)
     transportation_mode = Column(String, nullable=True)
+
+class FavoriteStation(Base):
+    __tablename__ = "favourite_stations"
+    
+    favourite_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    stop_name = Column(String, nullable=False)
+
+class EmergencyContact(Base):
+    __tablename__ = "emergency_contacts"
+    
+    contact_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    name = Column(String, nullable=False)
+    relation = Column(String, nullable=False)
+    phone = Column(String, nullable=False)
 
 # Create the database engine
 engine = create_engine(DATABASE_URL)
@@ -83,6 +100,40 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
+
+# Font size models
+class FontSizeUpdate(BaseModel):
+    font_size: int
+
+class FontSizeResponse(BaseModel):
+    font_size: int
+
+# Color preference models
+class ColorPreferenceUpdate(BaseModel):
+    colorblind_type: str
+
+class ColorPreferenceResponse(BaseModel):
+    colorblind_type: Optional[str] = None
+
+# Favorite station models
+class FavoriteStationAdd(BaseModel):
+    station_name: str
+
+class FavoriteStationResponse(BaseModel):
+    favourite_id: int
+    station_name: str
+
+# Emergency contact models
+class EmergencyContactCreate(BaseModel):
+    name: str
+    relation: str
+    phone: str
+
+class EmergencyContactResponse(BaseModel):
+    id: int
+    name: str
+    relation: str
+    phone: str
 
 # Database dependency
 def get_db():
@@ -205,34 +256,6 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     # Save to database
     db.add(new_user)
     db.commit()
-    db.refresh(new_user)
-    
-    # Create access token
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": new_user.email},
-        expires_delta=access_token_expires
-    )
-    
-    return {"access_token": access_token, "token_type": "bearer"}
-
-# User login endpoint (form-based for swagger UI)
-@app.post("/token", response_model=Token)
-def login_form_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    """Login using form data and get access token (for Swagger UI)"""
-    user = authenticate_user(db, form_data.username, form_data.password)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": user.email},
-        expires_delta=access_token_expires
-    )
     
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -303,6 +326,96 @@ def update_user_preferences(
         }
     }
 
+# Add these imports if not already present
+from pydantic import BaseModel, EmailStr, Field
+from typing import Optional
+
+# Font size models
+class FontSizeUpdate(BaseModel):
+    font_size: int
+
+class FontSizeResponse(BaseModel):
+    font_size: int
+
+# Color preference models
+class ColorPreferenceUpdate(BaseModel):
+    colorblind_type: str
+
+class ColorPreferenceResponse(BaseModel):
+    colorblind_type: Optional[str] = None
+
+# Favorite station models
+class FavoriteStationAdd(BaseModel):
+    station_name: str
+
+class FavoriteStationResponse(BaseModel):
+    favourite_id: int
+    station_name: str
+
+# 1. Endpoint to add a station to favorites
+@app.post("/users/favorites", response_model=FavoriteStationResponse)
+def add_favorite_station(
+    station_data: FavoriteStationAdd,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Add a station to the user's favorites"""
+    # First check if this station is already a favorite
+    existing_favorite = db.query(FavoriteStation).filter(
+        FavoriteStation.user_id == current_user.user_id,
+        FavoriteStation.stop_name == station_data.station_name
+    ).first()
+    
+    if existing_favorite:
+        # Already a favorite, return existing record
+        return {"favourite_id": existing_favorite.favourite_id, "station_name": existing_favorite.stop_name}
+        
+    # Add new favorite
+    new_favorite = FavoriteStation(
+        user_id=current_user.user_id,
+        stop_name=station_data.station_name
+    )
+    
+    db.add(new_favorite)
+    db.commit()
+    db.refresh(new_favorite)
+    
+    return {"favourite_id": new_favorite.favourite_id, "station_name": new_favorite.stop_name}
+
+# 2. Endpoint to remove a station from favorites
+@app.delete("/users/favorites/{station_name}")
+def remove_favorite_station(
+    station_name: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Remove a station from the user's favorites"""
+    favorite = db.query(FavoriteStation).filter(
+        FavoriteStation.user_id == current_user.user_id,
+        FavoriteStation.stop_name == station_name
+    ).first()
+    
+    if not favorite:
+        raise HTTPException(status_code=404, detail="Station not found in favorites")
+    
+    db.delete(favorite)
+    db.commit()
+        
+    return {"message": f"Station {station_name} removed from favorites"}
+
+# 3. Endpoint to get all favorite stations
+@app.get("/users/favorites")
+def get_user_favorites(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get all favorite stations for the current user"""
+    favorites = db.query(FavoriteStation).filter(
+        FavoriteStation.user_id == current_user.user_id
+    ).all()
+    
+    return {"favorites": [fav.stop_name for fav in favorites]}
+
 @app.get("/")
 def root():
     return {"message": "Madrid Metro Navigation System", "status": "operational with ssh and rasberry"}
@@ -343,6 +456,13 @@ def get_station_details(station_name: str):
         } for line in station.lines],
         "times": getattr(station, "times", [])
     }
+
+@app.get("/linesJSON")
+def get_all_line_JSON():
+    """Return the original lines.json content as-is"""
+    with open("lines.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return JSONResponse(content=data)
 
 @app.get("/lines")
 def get_all_lines():

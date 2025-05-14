@@ -287,14 +287,13 @@ const HomeScreen = () => {
           </p>
         )}
       </h1>      {/* Auth status banner */}
-      {!isAuthenticated && (
-        <div style={{
+      {!isAuthenticated && (        <div style={{
           color: "var(--text-color)",
           padding: "1rem",
           marginBottom: "1rem",
           borderRadius: "0.5rem",
           textAlign: "center",
-          width: "90%",
+          width: "92%",
           margin: "0 auto 1rem auto",
           border: "2px solid var(--text-color)",
         }}>
@@ -314,7 +313,7 @@ const HomeScreen = () => {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        width: "95%",
+        width: "92%",
         maxWidth: "600px",
         margin: "2rem auto",
         gap: "0.5rem"
@@ -418,10 +417,9 @@ const HomeScreen = () => {
           <div className="spinner" />
           <p style={{ textAlign: "center", color: "var(--text-color)" }}>Calculating route...</p>
         </div>
-      )}      {ruta && ruta.segments && (
-        <div
+      )}      {ruta && ruta.segments && (        <div
           style={{
-            width: "92%",
+            width:"92%",
             margin: "0 auto 1rem",
             padding: "1rem",
             border: "2px solid var(--accent-color)",
@@ -434,12 +432,11 @@ const HomeScreen = () => {
             justifyContent: "space-between",
             color: "var(--text-color)",
             fontSize: window.innerWidth < 480 ? "0.9rem" : "1rem",
-            maxWidth: "800px",
+            maxWidth: "1400px",
           }}
-        >          <div style={{ 
-            flex: "1", 
-            minWidth: window.innerWidth < 768 ? "100%" : "200px",
-            marginBottom: window.innerWidth < 768 ? "1rem" : "0"
+        >         
+        <div style={{ flex: "1 1 100px", 
+            minWidth:"200px"
           }}>
             <h2 style={{ 
               margin: "0 0 0.5rem 0",
@@ -501,22 +498,21 @@ const HomeScreen = () => {
 
           </div>
         </div>
-      )}
-
-      <MapContainer
+      )}      <MapContainer
         center={[40.4283, -3.7070]}
         zoom={14}
         style={{
-          width: "95%",
+          width: "92%",
           height: window.innerWidth < 480 ? "48vh" : "60vh",
           margin: "0 auto",
           minHeight: "570px"
         }}
       >
-        {/* Tile source: OpenStreetMap */}
+      {/* Tile source: OpenStreetMap */}
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
+          style={{ width: "92%" }}
         />        {!loadingStations && transportModes.metro && metroStations.map((station, index) => {
           // Only show station if there's no route, or if it's part of the route
           if (ruta && !routeStations.has(station.name)) {

@@ -134,6 +134,16 @@ button:focus-visible {
   border-radius: 0.5rem;
 }
 
+/* Themed Select Styles */
+.themed-select {
+  color: var(--text-color) !important;
+}
+
+.themed-select option {
+  color: #000;
+  background: white;
+}
+
 /* ==========================================================================
    EMERGENCY CONTACT CARD
    ========================================================================== */

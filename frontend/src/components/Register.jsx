@@ -97,6 +97,7 @@ const Register = () => {
           width: "100%",
           padding: "2rem",
           borderRadius: "0.75rem",
+          border: "2px solid var(--accent-color)",
           boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)",
           backgroundColor: "var(--card-bg)",
         }}
@@ -147,7 +148,7 @@ const Register = () => {
               onChange={handleChange}
               required
               style={{
-                width: "100%",
+                width: "95%",
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
@@ -178,7 +179,7 @@ const Register = () => {
               onChange={handleChange}
               required
               style={{
-                width: "100%",
+                width: "95%",
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
@@ -209,7 +210,7 @@ const Register = () => {
               onChange={handleChange}
               required
               style={{
-                width: "100%",
+                width: "95%",
                 padding: "0.75rem",
                 borderRadius: "0.375rem",
                 border: "1px solid #CCC",
@@ -247,6 +248,7 @@ const Register = () => {
                 fontSize: `${fontSize}px`,
                 outline: "none",
               }}
+              className="themed-select"
             >
               <option value="default">Default</option>
               <option value="high-contrast">High Contrast</option>
