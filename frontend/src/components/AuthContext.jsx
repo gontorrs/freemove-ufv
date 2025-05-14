@@ -92,6 +92,9 @@ export const AuthProvider = ({ children }) => {
   // Logout function
   const logout = () => {
     localStorage.removeItem('token');
+    // Dispatch events to notify all components
+    window.dispatchEvent(new Event('logout'));
+    window.dispatchEvent(new Event('tokenChange'));
     setUser(null);
   };
 

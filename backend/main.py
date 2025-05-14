@@ -51,6 +51,22 @@ class User(Base):
     font_size = Column(Integer, nullable=True)
     transportation_mode = Column(String, nullable=True)
 
+class FavoriteStation(Base):
+    __tablename__ = "favourite_stations"
+    
+    favourite_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    stop_name = Column(String, nullable=False)
+
+class EmergencyContact(Base):
+    __tablename__ = "emergency_contacts"
+    
+    contact_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    name = Column(String, nullable=False)
+    relation = Column(String, nullable=False)
+    phone = Column(String, nullable=False)
+
 # Create the database engine
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -99,6 +115,26 @@ class ColorPreferenceUpdate(BaseModel):
 class ColorPreferenceResponse(BaseModel):
     colorblind_type: Optional[str] = None
 
+# Favorite station models
+class FavoriteStationAdd(BaseModel):
+    station_name: str
+
+class FavoriteStationResponse(BaseModel):
+    favourite_id: int
+    station_name: str
+
+# Emergency contact models
+class EmergencyContactCreate(BaseModel):
+    name: str
+    relation: str
+    phone: str
+
+class EmergencyContactResponse(BaseModel):
+    id: int
+    name: str
+    relation: str
+    phone: str
+
 # Create SQLAlchemy model for favorite stations - add with other models
 class FavoriteStation(Base):
     __tablename__ = "favourite_stations"
@@ -106,6 +142,7 @@ class FavoriteStation(Base):
     favourite_id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.user_id"))
     stop_name = Column(String, nullable=False)
+
 
 # Database dependency
 def get_db():
@@ -228,34 +265,6 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     # Save to database
     db.add(new_user)
     db.commit()
-    db.refresh(new_user)
-    
-    # Create access token
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": new_user.email},
-        expires_delta=access_token_expires
-    )
-    
-    return {"access_token": access_token, "token_type": "bearer"}
-
-# User login endpoint (form-based for swagger UI)
-@app.post("/token", response_model=Token)
-def login_form_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    """Login using form data and get access token (for Swagger UI)"""
-    user = authenticate_user(db, form_data.username, form_data.password)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": user.email},
-        expires_delta=access_token_expires
-    )
     
     return {"access_token": access_token, "token_type": "bearer"}
 

@@ -104,7 +104,7 @@ const Login = () => {
             fontSize: `${fontSize + 16}px`,
             fontWeight: "bold",
             marginBottom: "1rem",
-            color: "#000",
+            color: "var(--text-color)",
           }}
         >
           Welcome to FreeMove
@@ -115,7 +115,7 @@ const Login = () => {
             maxWidth: "800px",
             marginBottom: "2rem",
             lineHeight: "1.5",
-            color: "#000",
+            color: "var(--text-color)",
           }}
         >
           Your personalized accessibility-focused navigation companion for Madrid's public transportation
@@ -133,8 +133,8 @@ const Login = () => {
             style={{
               padding: "0.75rem 1.5rem",
               fontSize: `${fontSize}px`,
-              backgroundColor: "#fff",
-              color: "#000",
+              backgroundColor: "var(--button-bg)",
+              color: "var(--button-text)",
               border: "none",
               borderRadius: "0.375rem",
               fontWeight: "600",
@@ -149,9 +149,9 @@ const Login = () => {
             style={{
               padding: "0.75rem 1.5rem",
               fontSize: `${fontSize}px`,
-              backgroundColor: "rgba(255, 255, 255, 0.2)",
-              color: "#000",
-              border: "2px solid #fff",
+              backgroundColor: "var(--button-bg)",
+              color: "var(--button-text)",
+              border: "none",
               borderRadius: "0.375rem",
               fontWeight: "600",
               textDecoration: "none",
@@ -201,6 +201,7 @@ const Login = () => {
               backgroundColor: "var(--card-bg)",
               borderRadius: "0.75rem",
               padding: "1.5rem",
+              border: "2px solid var(--accent-color)",
               boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
             }}
           >
@@ -241,6 +242,7 @@ const Login = () => {
               backgroundColor: "var(--card-bg)",
               borderRadius: "0.75rem",
               padding: "1.5rem",
+              border: "2px solid var(--accent-color)",
               boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
             }}
           >
@@ -281,6 +283,7 @@ const Login = () => {
               backgroundColor: "var(--card-bg)",
               borderRadius: "0.75rem",
               padding: "1.5rem",
+              border: "2px solid var(--accent-color)",
               boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
             }}
           >
@@ -333,6 +336,7 @@ const Login = () => {
             width: "100%",
             padding: "2rem",
             borderRadius: "0.75rem",
+            border: "2px solid var(--accent-color)",
             boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)",
             backgroundColor: "var(--card-bg)",
           }}
@@ -385,7 +389,7 @@ const Login = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 style={{
-                  width: "100%",
+                  width: "95%",
                   padding: "0.75rem",
                   borderRadius: "0.375rem",
                   border: "1px solid #CCC",
@@ -414,7 +418,7 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 style={{
-                  width: "100%",
+                  width: "95%",
                   padding: "0.75rem",
                   borderRadius: "0.375rem",
                   border: "1px solid #CCC",
@@ -466,56 +470,6 @@ const Login = () => {
           </p>
         </div>
       </div>
-
-      {/* Footer */}
-      <footer
-        style={{
-          backgroundColor: "var(--footer-bg)",
-          color: "var(--footer-text)",
-          padding: "2rem 1rem",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ fontSize: `${fontSize - 2}px` }}>
-          © {new Date().getFullYear()} FreeMove App • Made for accessibility
-        </p>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "1rem",
-            marginTop: "1rem",
-          }}
-        >
-          <Link
-            to="/about"
-            style={{
-              color: "var(--footer-link)",
-              fontSize: `${fontSize - 2}px`,
-            }}
-          >
-            About
-          </Link>
-          <Link
-            to="/privacy"
-            style={{
-              color: "var(--footer-link)",
-              fontSize: `${fontSize - 2}px`,
-            }}
-          >
-            Privacy
-          </Link>
-          <Link
-            to="/contact"
-            style={{
-              color: "var(--footer-link)",
-              fontSize: `${fontSize - 2}px`,
-            }}
-          >
-            Contact
-          </Link>
-        </div>
-      </footer>
     </div>
   );
 };
