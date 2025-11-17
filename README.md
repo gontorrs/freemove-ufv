@@ -6,6 +6,8 @@ FreeMove is a mobile application designed to improve the navigation experience f
 
 You can visit the webapp in the following IP: [http://69.62.109.100/](http://69.62.109.100/)
 
+After building the image you must wait 10 minutes before you can do anything in the app.
+
 ## Team Members
 
 - **Gonzalo Torras Serrano**

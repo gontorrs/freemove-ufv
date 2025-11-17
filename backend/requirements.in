@@ -1,0 +1,25 @@
+# backend/requirements.in
+
+# Web Framework
+fastapi>=0.113.0,<0.114.0
+uvicorn
+orjson
+
+# Pydantic con validación de email
+pydantic[email]>=2.7.0,<3.0.0
+
+# HTTP & Environment
+httpx
+requests==2.22.0
+python-dotenv
+
+# Database
+sqlalchemy
+psycopg2-binary
+
+# Security
+passlib[bcrypt]
+python-jose[cryptography]
+
+# Custom Git dependency
+git+https://github.com/jvicentem/citram-python-api.git
