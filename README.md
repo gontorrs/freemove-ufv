@@ -1,6 +1,7 @@
 # FreeMove
 
 ## Project Overview
+This practical work won the award for the best project in the subject Proyectos II at UFV (Universidad Francisco de Vitoria).
 
 FreeMove is a mobile application designed to improve the navigation experience for people with reduced mobility. The app provides real-time updates, accessible routing, user-contributed information, and an inclusive design to ensure a smooth and efficient travel experience in urban environments.
 
@@ -93,3 +94,4 @@ Database is deployed automatically without any need of user interaction.
 ## Contact
 
 For more information, reach out to any team members for project discussions.
+
